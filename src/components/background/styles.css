@@ -1,80 +1,51 @@
-@keyframes cube {
-  from {
-    transform: scale(0) rotate(0deg) translate(-50%, -50%);
-    opacity: 1;
-  }
-  to {
-    transform: scale(20) rotate(960deg) translate(-50%, -50%);
-    opacity: 0;
-  }
-}
-
-.background {
+.ambient-backdrop {
   position: fixed;
-  width: 100vw;
-  height: 100vh;
-  top: 0;
-  left: 0;
-  margin: 0;
-  padding: 0;
-  background: transparent;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   overflow: hidden;
+  transition: background-color 0.4s ease;
 }
-.background li {
+
+[data-theme="dark"] .ambient-backdrop {
+  background: radial-gradient(ellipse 110% 80% at 50% -15%, #171c2e 0%, #0e111a 60%);
+}
+
+[data-theme="light"] .ambient-backdrop {
+  background: radial-gradient(ellipse 110% 80% at 50% -20%, #ede9fe 0%, #f7f6fb 55%);
+}
+
+.ambient-gradient {
   position: absolute;
-  top: 80vh;
-  left: 45vw;
-  width: 10px;
-  height: 10px;
-  border: solid 1px #951deb;
-  color: transparent;
-  transform-origin: top left;
-  transform: scale(0) rotate(0deg) translate(-50%, -50%);
-  animation: cube 7s ease-in forwards infinite;
+  inset: 0;
+  opacity: 0.45;
+  transition: opacity 0.4s ease;
 }
 
-.background li:nth-child(0) {
-  animation-delay: 0s;
-  left: 60%;
-  top: 65%;
-  border-color: #becae3;
+[data-theme="dark"] .ambient-gradient {
+  background:
+    radial-gradient(circle 480px at 15% 35%, rgba(196, 181, 253, 0.1) 0%, transparent 60%),
+    radial-gradient(circle 420px at 85% 25%, rgba(186, 230, 253, 0.08) 0%, transparent 60%),
+    radial-gradient(circle 400px at 50% 80%, rgba(167, 243, 208, 0.06) 0%, transparent 60%);
 }
 
-.background li:nth-child(1) {
-  animation-delay: 2s;
-  left: 35%;
-  top: 69%;
+[data-theme="light"] .ambient-gradient {
+  background:
+    radial-gradient(circle 450px at 15% 30%, rgba(196, 181, 253, 0.2) 0%, transparent 55%),
+    radial-gradient(circle 380px at 85% 20%, rgba(186, 230, 253, 0.18) 0%, transparent 55%),
+    radial-gradient(circle 360px at 55% 85%, rgba(251, 207, 232, 0.14) 0%, transparent 55%);
 }
 
-.background li:nth-child(2) {
-  animation-delay: 4s;
-  left: 69vw;
-  top: 7vh;
-  border-color: #952bf2;
+.ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
 }
 
-.background li:nth-child(3) {
-  animation-delay: 6s;
-  left: 15vw;
-  top: 30vh;
-  border-color: #82209d;
-}
-
-.background li:nth-child(4) {
-  animation-delay: 8s;
-  left: 86vw;
-  top: 95vh;
-  border-color: #792ef0;
-}
-
-.background li:nth-child(5) {
-  animation-delay: 10s;
-  left: 16vw;
-  top: 42vh;
-}
-
-.background li:nth-child(6) {
-  animation-delay: 12s;
-  left: 80%;
-  top: 39%;
+@media (prefers-reduced-motion: reduce) {
+  .ambient-canvas {
+    display: none;
+  }
 }
