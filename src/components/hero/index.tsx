@@ -1,7 +1,12 @@
-import React, { memo, useEffect, useState } from "react";
+import React, { memo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PROFILE } from "../../data/profile";
-import { DocumentIcon, DownloadIcon, CopyIcon } from "../icons";
+import {
+  CopyIcon,
+  DocumentIcon,
+  DownloadIcon,
+  ExternalLinkIcon
+} from "../icons";
 import "./styles.css";
 
 interface HeroProps {
@@ -10,100 +15,202 @@ interface HeroProps {
   onCopyLink: () => void;
 }
 
-const Hero: React.FC<HeroProps> = ({ downloadUrl, onOpenResume, onCopyLink }) => {
-  const [roleIndex, setRoleIndex] = useState(0);
+type MobileTab = "overview" | "details";
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % PROFILE.roles.length);
-    }, 3400);
-    return () => window.clearInterval(timer);
-  }, []);
+const Hero: React.FC<HeroProps> = ({
+  downloadUrl,
+  onOpenResume,
+  onCopyLink
+}) => {
+  const [mobileTab, setMobileTab] = useState<MobileTab>("overview");
 
   const primaryLinks = PROFILE.socials.filter((s) => s.tier === "primary");
   const secondaryLinks = PROFILE.socials.filter((s) => s.tier === "secondary");
 
   return (
-    <section id="home" className="hero-section" aria-labelledby="hero-heading">
-      {/* Left: Identity */}
-      <div className="hero-identity">
-        <div className="hero-status-pill">
-          <span className="status-dot" aria-hidden="true" />
+    <section
+      id="home"
+      className={`hero-stage view-${mobileTab}`}
+      aria-labelledby="hero-heading"
+    >
+      {/* Mobile / Folded Cover Segmented Switcher */}
+      <div className="mobile-view-switch" role="tablist" aria-label="Portfolio sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "overview"}
+          className={`mobile-switch-btn ${mobileTab === "overview" ? "is-active" : ""}`}
+          onClick={() => setMobileTab("overview")}
+        >
+          Overview
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "details"}
+          className={`mobile-switch-btn ${mobileTab === "details" ? "is-active" : ""}`}
+          onClick={() => setMobileTab("details")}
+        >
+          Focus &amp; Links
+        </button>
+      </div>
+
+      {/* Left Column: Introduction & Actions */}
+      <div className="hero-intro">
+        <div className="hero-availability">
+          <span className="availability-dot" aria-hidden="true" />
           <span>{PROFILE.statusLabel}</span>
         </div>
 
-        <h1 id="hero-heading" className="hero-title">
+        <h1 id="hero-heading" className="hero-heading">
           <span className="hero-greeting">Hi, I&apos;m</span>
           <span className="hero-name">{PROFILE.name}</span>
         </h1>
 
-        <div className="hero-role-row" aria-live="polite">
-          <span className="hero-role-caret">&gt;_</span>
-          <span key={roleIndex} className="hero-role-text">{PROFILE.roles[roleIndex]}</span>
-        </div>
+        <p className="hero-role-line">
+          {PROFILE.headlineRole} &middot; {PROFILE.subtitleRole}
+        </p>
 
-        <p className="hero-summary">{PROFILE.summary}</p>
+        <p className="hero-bio">{PROFILE.summary}</p>
 
-        <div className="hero-cta-row">
-          <button type="button" className="btn-primary" onClick={onOpenResume} aria-label="View interactive resume">
+        <div className="hero-actions">
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={onOpenResume}
+            aria-label="View interactive resume"
+          >
             <DocumentIcon size={16} />
             <span>View Resume</span>
           </button>
-          <a href={downloadUrl} download={`${PROFILE.name}_Resume.pdf`} target="_blank" rel="noopener noreferrer" className="btn-secondary" aria-label="Download PDF resume">
+
+          <a
+            href={downloadUrl}
+            download={`${PROFILE.name}_Resume.pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary"
+            aria-label="Download PDF resume"
+          >
             <DownloadIcon size={15} />
-            <span>Download</span>
+            <span>Download PDF</span>
           </a>
-          <button type="button" className="btn-secondary" onClick={onCopyLink} aria-label="Copy portfolio link">
-            <CopyIcon size={14} />
+
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onCopyLink}
+            aria-label="Copy portfolio link"
+          >
+            <CopyIcon size={15} />
             <span>Copy Link</span>
           </button>
         </div>
+
+        {/* Quick Social Dock shown inline on mobile Overview tab */}
+        <div className="mobile-quick-socials" aria-label="Quick social links">
+          {PROFILE.socials.map((s) => (
+            <a
+              key={s.id}
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="quick-social-circle"
+              aria-label={`${s.label} (${s.handle})`}
+              title={s.label}
+            >
+              <FontAwesomeIcon icon={s.icon} fixedWidth />
+            </a>
+          ))}
+        </div>
       </div>
 
-      {/* Right: Skill pillars + Socials */}
-      <div className="hero-panel">
-        <div className="pillars-grid">
-          {PROFILE.pillars.map((p) => (
-            <div key={p.id} className={`pillar-chip pillar-${p.tone}`}>
-              <span className="pillar-chip-index">{p.index}</span>
-              <div className="pillar-chip-body">
-                <span className="pillar-chip-title">{p.title}</span>
-                <span className="pillar-chip-sub">{p.subtitle}</span>
+      {/* Right Column: Focus Areas & Profiles */}
+      <aside className="hero-aside" aria-label="Focus areas and profiles">
+        <div className="aside-card">
+          <div className="aside-section">
+            <div className="aside-heading-row">
+              <span className="aside-heading">Core Focus</span>
+              <span className="aside-meta">4 pillars</span>
+            </div>
+
+            <div className="focus-grid">
+              {PROFILE.pillars.map((pillar) => (
+                <div
+                  key={pillar.id}
+                  className={`focus-item focus-${pillar.tone}`}
+                >
+                  <div className="focus-item-top">
+                    <span className="focus-dot" aria-hidden="true" />
+                    <span className="focus-title">{pillar.title}</span>
+                  </div>
+                  <p className="focus-detail">{pillar.detail}</p>
+                  <div className="focus-tags">
+                    {pillar.tags.map((tag) => (
+                      <span key={tag} className="focus-tag">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="aside-divider" />
+
+          <div className="aside-section">
+            <div className="aside-heading-row">
+              <span className="aside-heading">Profiles &amp; Code</span>
+              <span className="aside-meta">Verified links</span>
+            </div>
+
+            <div className="profiles-primary">
+              {primaryLinks.map((s) => (
+                <a
+                  key={s.id}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="profile-link-card"
+                  aria-label={`Visit ${s.label} (${s.handle})`}
+                >
+                  <span
+                    className="profile-link-icon"
+                    style={{ "--link-tint": s.pastelTint } as React.CSSProperties}
+                  >
+                    <FontAwesomeIcon icon={s.icon} fixedWidth />
+                  </span>
+                  <span className="profile-link-text">
+                    <span className="profile-link-name">{s.label}</span>
+                    <span className="profile-link-handle">{s.handle}</span>
+                  </span>
+                  <ExternalLinkIcon size={13} className="profile-link-arrow" />
+                </a>
+              ))}
+            </div>
+
+            <div className="profiles-secondary">
+              <span className="profiles-secondary-label">Elsewhere</span>
+              <div className="profiles-secondary-list">
+                {secondaryLinks.map((s) => (
+                  <a
+                    key={s.id}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="profile-mini-pill"
+                    aria-label={`Visit ${s.label} (${s.handle})`}
+                  >
+                    <FontAwesomeIcon icon={s.icon} fixedWidth />
+                    <span>{s.label}</span>
+                  </a>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
-
-        <div className="hero-socials-block">
-          <span className="socials-label">Connect</span>
-          <div className="socials-row">
-            {primaryLinks.map((s) => (
-              <a key={s.id} href={s.href} target="_blank" rel="noopener noreferrer"
-                className="social-btn social-primary"
-                aria-label={`${s.label} (${s.handle})`}
-                style={{ "--s-tint": s.pastelTint } as React.CSSProperties}
-              >
-                <FontAwesomeIcon icon={s.icon} />
-                <span className="social-btn-label">{s.label}</span>
-              </a>
-            ))}
-            {secondaryLinks.map((s) => (
-              <a key={s.id} href={s.href} target="_blank" rel="noopener noreferrer"
-                className="social-btn social-secondary"
-                aria-label={`${s.label} (${s.handle})`}
-              >
-                <FontAwesomeIcon icon={s.icon} />
-              </a>
-            ))}
           </div>
         </div>
-
-        <div className="hero-tech-chips">
-          {PROFILE.standards.map((s) => (
-            <span key={s} className="tech-chip">{s}</span>
-          ))}
-        </div>
-      </div>
+      </aside>
     </section>
   );
 };

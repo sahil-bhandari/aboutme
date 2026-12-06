@@ -3,7 +3,10 @@ import "./App.css";
 import Background from "./components/background";
 import Hero from "./components/hero";
 import Navbar from "./components/navbar";
-import ResumeModal, { getResumeUrls } from "./components/resumeviewer";
+import ResumeModal, {
+  copyTextSafely,
+  getResumeUrls
+} from "./components/resumeviewer";
 import Toast from "./components/toast";
 import { PROFILE } from "./data/profile";
 import { useTheme } from "./hooks/useTheme";
@@ -22,7 +25,9 @@ function App() {
   }, []);
 
   useEffect(() => {
-    return () => { if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current); };
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
   const { downloadUrl } = useMemo(() => getResumeUrls(PROFILE.resumeUrl), []);
@@ -31,35 +36,49 @@ function App() {
   const handleCloseResume = useCallback(() => setIsResumeOpen(false), []);
 
   const handleCopyLink = useCallback(async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(PROFILE.portfolioUrl);
-        notify("Portfolio link copied");
-      }
-    } catch {
-      notify("Unable to copy link");
-    }
+    const copied = await copyTextSafely(PROFILE.portfolioUrl);
+    notify(copied ? "Portfolio link copied" : "Unable to copy link");
   }, [notify]);
 
   return (
     <div className="app-shell">
-      <a href="#main-content" className="skip-link">Skip to main content</a>
-
-      <div className="top-accent-line" aria-hidden="true" />
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
 
       <Background isDark={isDark} />
 
       <main id="main-content" className="app-main">
-        <Navbar isDark={isDark} onToggleTheme={toggleTheme} onOpenResume={handleOpenResume} />
+        <Navbar
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          onOpenResume={handleOpenResume}
+        />
 
-        <Hero downloadUrl={downloadUrl} onOpenResume={handleOpenResume} onCopyLink={handleCopyLink} />
+        <Hero
+          downloadUrl={downloadUrl}
+          onOpenResume={handleOpenResume}
+          onCopyLink={handleCopyLink}
+        />
 
         <footer className="site-footer">
-          <span>&copy; {new Date().getFullYear()} {PROFILE.name}</span>
+          <span>
+            &copy; {new Date().getFullYear()} {PROFILE.name}
+          </span>
+          <span className="site-footer-note">
+            {PROFILE.headlineRole} &middot; {PROFILE.subtitleRole}
+          </span>
         </footer>
       </main>
 
-      <ResumeModal isOpen={isResumeOpen} onClose={handleCloseResume} resumeUrl={PROFILE.resumeUrl} name={PROFILE.name} onNotify={notify} />
+      <ResumeModal
+        isOpen={isResumeOpen}
+        onClose={handleCloseResume}
+        resumeUrl={PROFILE.resumeUrl}
+        name={PROFILE.name}
+        onNotify={notify}
+      />
+
       <Toast message={toastMessage} />
     </div>
   );

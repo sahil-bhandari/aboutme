@@ -4,48 +4,173 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  transition: background-color 0.4s ease;
+  transition: background-color 0.35s ease;
 }
 
-[data-theme="dark"] .ambient-backdrop {
-  background: radial-gradient(ellipse 110% 80% at 50% -15%, #171c2e 0%, #0e111a 60%);
+.ambient-backdrop.is-dark {
+  background: radial-gradient(ellipse 100% 75% at 50% 0%, #171a29 0%, #11131c 68%);
 }
 
-[data-theme="light"] .ambient-backdrop {
-  background: radial-gradient(ellipse 110% 80% at 50% -20%, #ede9fe 0%, #f7f6fb 55%);
+.ambient-backdrop.is-light {
+  background: radial-gradient(ellipse 100% 75% at 50% 0%, #f0ecf9 0%, #f7f5fb 68%);
 }
 
-.ambient-gradient {
+/* Soft pastel diffused washes */
+.ambient-wash {
   position: absolute;
-  inset: 0;
-  opacity: 0.45;
+  border-radius: 50%;
+  filter: blur(100px);
+  -webkit-filter: blur(100px);
+  will-change: transform;
   transition: opacity 0.4s ease;
 }
 
-[data-theme="dark"] .ambient-gradient {
-  background:
-    radial-gradient(circle 480px at 15% 35%, rgba(196, 181, 253, 0.1) 0%, transparent 60%),
-    radial-gradient(circle 420px at 85% 25%, rgba(186, 230, 253, 0.08) 0%, transparent 60%),
-    radial-gradient(circle 400px at 50% 80%, rgba(167, 243, 208, 0.06) 0%, transparent 60%);
+.ambient-wash-lavender {
+  width: 50vw;
+  height: 50vw;
+  max-width: 580px;
+  max-height: 580px;
+  min-width: 240px;
+  min-height: 240px;
+  top: -18%;
+  left: -8%;
+  animation: gentleDriftA 26s ease-in-out infinite alternate;
 }
 
-[data-theme="light"] .ambient-gradient {
-  background:
-    radial-gradient(circle 450px at 15% 30%, rgba(196, 181, 253, 0.2) 0%, transparent 55%),
-    radial-gradient(circle 380px at 85% 20%, rgba(186, 230, 253, 0.18) 0%, transparent 55%),
-    radial-gradient(circle 360px at 55% 85%, rgba(251, 207, 232, 0.14) 0%, transparent 55%);
+.ambient-wash-sky {
+  width: 42vw;
+  height: 42vw;
+  max-width: 500px;
+  max-height: 500px;
+  min-width: 210px;
+  min-height: 210px;
+  top: 10%;
+  right: -10%;
+  animation: gentleDriftB 30s ease-in-out infinite alternate;
 }
 
+.ambient-wash-peach {
+  width: 38vw;
+  height: 38vw;
+  max-width: 440px;
+  max-height: 440px;
+  min-width: 190px;
+  min-height: 190px;
+  bottom: -16%;
+  left: 28%;
+  animation: gentleDriftA 32s ease-in-out infinite alternate-reverse;
+}
+
+.is-dark .ambient-wash-lavender {
+  background: radial-gradient(circle, rgba(205, 197, 255, 0.14) 0%, transparent 70%);
+}
+.is-dark .ambient-wash-sky {
+  background: radial-gradient(circle, rgba(169, 217, 250, 0.12) 0%, transparent 70%);
+}
+.is-dark .ambient-wash-peach {
+  background: radial-gradient(circle, rgba(248, 203, 184, 0.09) 0%, transparent 70%);
+}
+
+.is-light .ambient-wash-lavender {
+  background: radial-gradient(circle, rgba(196, 181, 253, 0.34) 0%, transparent 70%);
+}
+.is-light .ambient-wash-sky {
+  background: radial-gradient(circle, rgba(186, 230, 253, 0.36) 0%, transparent 70%);
+}
+.is-light .ambient-wash-peach {
+  background: radial-gradient(circle, rgba(254, 215, 170, 0.3) 0%, transparent 70%);
+}
+
+/* Precision architectural dot matrix */
+.ambient-dot-grid {
+  position: absolute;
+  inset: 0;
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 90%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 90%);
+}
+
+.is-dark .ambient-dot-grid {
+  background-image: radial-gradient(rgba(226, 232, 240, 0.09) 1px, transparent 1px);
+}
+
+.is-light .ambient-dot-grid {
+  background-image: radial-gradient(rgba(45, 50, 80, 0.08) 1px, transparent 1px);
+}
+
+/* Delicate orbital rings */
+.ambient-orbits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.orbit-ring {
+  transform-origin: 620px 390px;
+}
+
+.orbit-ring circle {
+  stroke-width: 1;
+  transition: stroke 0.35s ease;
+}
+
+.is-dark .orbit-ring circle {
+  stroke: rgba(205, 197, 255, 0.075);
+}
+
+.is-light .orbit-ring circle {
+  stroke: rgba(91, 73, 184, 0.08);
+}
+
+.orbit-ring-slow {
+  animation: orbitSpin 120s linear infinite;
+}
+
+.orbit-ring-reverse {
+  animation: orbitSpin 160s linear infinite reverse;
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Interactive anti-gravity pastel mote canvas */
 .ambient-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.6;
+}
+
+@keyframes gentleDriftA {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(28px, 20px, 0) scale(1.05);
+  }
+}
+
+@keyframes gentleDriftB {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-24px, 18px, 0) scale(1.04);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient-canvas {
-    display: none;
+  .ambient-wash,
+  .orbit-ring-slow,
+  .orbit-ring-reverse {
+    animation: none !important;
   }
 }

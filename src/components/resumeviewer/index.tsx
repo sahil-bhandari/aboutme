@@ -13,39 +13,97 @@ interface ResumeModalProps {
 export function getResumeUrls(resumeUrl: string) {
   const fileId = resumeUrl.match(/\/d\/(.*?)\/view/)?.[1];
   return {
-    embedUrl: fileId ? `https://drive.google.com/file/d/${fileId}/preview` : resumeUrl,
-    downloadUrl: fileId ? `https://drive.google.com/uc?export=download&id=${fileId}` : resumeUrl.replace("/view", "/export?format=pdf")
+    embedUrl: fileId
+      ? `https://drive.google.com/file/d/${fileId}/preview`
+      : resumeUrl,
+    downloadUrl: fileId
+      ? `https://drive.google.com/uc?export=download&id=${fileId}`
+      : resumeUrl.replace("/view", "/export?format=pdf")
   };
 }
 
-const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, resumeUrl, name, onNotify }) => {
+export async function copyTextSafely(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy textarea copy (e.g., strict Brave/Safari permissions)
+  }
+
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+const ResumeModal: React.FC<ResumeModalProps> = ({
+  isOpen,
+  onClose,
+  resumeUrl,
+  name,
+  onNotify
+}) => {
   const [isLoaded, setIsLoaded] = useState(false);
-  const { embedUrl, downloadUrl } = useMemo(() => getResumeUrls(resumeUrl), [resumeUrl]);
+  const { embedUrl, downloadUrl } = useMemo(
+    () => getResumeUrls(resumeUrl),
+    [resumeUrl]
+  );
 
   useEffect(() => {
-    if (!isOpen) { setIsLoaded(false); return; }
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    if (!isOpen) {
+      setIsLoaded(false);
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
     window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+    return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, onClose]);
 
   const handleShare = useCallback(async () => {
+    const shareData = {
+      title: `${name}'s Resume`,
+      text: `Check out ${name}'s resume`,
+      url: resumeUrl
+    };
+
     try {
-      const shareData = { title: `${name}'s Resume`, text: `Check out ${name}'s resume`, url: resumeUrl };
-      if (navigator.share && navigator.canShare?.(shareData)) { await navigator.share(shareData); onNotify("Shared!"); return; }
-      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(resumeUrl); onNotify("Link copied to clipboard"); }
-    } catch (err) {
-      if ((err as Error).name !== "AbortError") {
-        try { await navigator.clipboard?.writeText(resumeUrl); onNotify("Link copied"); } catch { onNotify("Unable to copy"); }
+      if (navigator.share && navigator.canShare?.(shareData)) {
+        await navigator.share(shareData);
+        onNotify("Resume shared");
+        return;
       }
+    } catch (err) {
+      if ((err as Error).name === "AbortError") return;
     }
+
+    const copied = await copyTextSafely(resumeUrl);
+    onNotify(copied ? "Resume link copied" : "Unable to copy link");
   }, [name, onNotify, resumeUrl]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="resume-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="resume-title">
+    <div
+      className="resume-overlay"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resume-title"
+    >
       <div className="resume-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="resume-header">
           <div className="resume-header-text">
@@ -53,15 +111,70 @@ const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, resumeUrl, n
             <span className="resume-hint">Esc to close</span>
           </div>
           <div className="resume-actions">
-            <button className="resume-icon-btn" onClick={handleShare} type="button" aria-label="Share resume"><ShareIcon size={16} /></button>
-            <a href={resumeUrl} className="resume-icon-btn" target="_blank" rel="noopener noreferrer" aria-label="Open in new tab"><ExternalLinkIcon size={16} /></a>
-            <a href={downloadUrl} download={`${name}_Resume.pdf`} className="resume-icon-btn resume-dl" target="_blank" rel="noopener noreferrer" aria-label="Download PDF"><DownloadIcon size={16} /></a>
-            <button className="resume-icon-btn resume-close" onClick={onClose} type="button" aria-label="Close"><CloseIcon size={17} /></button>
+            <button
+              className="resume-icon-btn"
+              onClick={handleShare}
+              type="button"
+              title="Share or copy link"
+              aria-label="Share resume"
+            >
+              <ShareIcon size={16} />
+            </button>
+            <a
+              href={resumeUrl}
+              className="resume-icon-btn"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open in new tab"
+              aria-label="Open in new tab"
+            >
+              <ExternalLinkIcon size={16} />
+            </a>
+            <a
+              href={downloadUrl}
+              download={`${name}_Resume.pdf`}
+              className="resume-icon-btn resume-dl"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Download PDF"
+              aria-label="Download PDF"
+            >
+              <DownloadIcon size={16} />
+            </a>
+            <button
+              className="resume-icon-btn resume-close"
+              onClick={onClose}
+              type="button"
+              title="Close"
+              aria-label="Close"
+            >
+              <CloseIcon size={17} />
+            </button>
           </div>
         </div>
+
         <div className="resume-body">
-          {!isLoaded && <div className="resume-loading"><div className="resume-spinner" /><span>Loading…</span></div>}
-          <iframe src={embedUrl} title={`${name}'s Resume`} className={`resume-frame ${isLoaded ? "loaded" : ""}`} onLoad={() => setIsLoaded(true)} allow="fullscreen" />
+          {!isLoaded && (
+            <div className="resume-loading">
+              <div className="resume-spinner" />
+              <span>Loading preview…</span>
+              <a
+                href={resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="resume-fallback-link"
+              >
+                Blocked by browser shields? Open PDF directly
+              </a>
+            </div>
+          )}
+          <iframe
+            src={embedUrl}
+            title={`${name}'s Resume`}
+            className={`resume-frame ${isLoaded ? "loaded" : ""}`}
+            onLoad={() => setIsLoaded(true)}
+            allow="fullscreen"
+          />
         </div>
       </div>
     </div>

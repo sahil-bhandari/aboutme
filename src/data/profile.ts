@@ -15,85 +15,67 @@ export interface SocialProfile {
   href: string;
   icon: IconDefinition;
   tier: "primary" | "secondary";
-  description: string;
   pastelTint: string;
 }
 
 export interface EngineeringPillar {
   id: string;
-  index: string;
   title: string;
-  subtitle: string;
-  description: string;
-  highlights: string[];
-  tone: "lavender" | "sky" | "mint" | "rose";
+  detail: string;
+  tags: string[];
+  tone: "lavender" | "sky" | "mint" | "peach";
 }
 
 export const PROFILE = {
   name: "Sahil Bhandari",
   initials: "SB",
   headlineRole: "Computer Engineer",
+  subtitleRole: "Web · Mobile · Cloud & AI",
   statusLabel: "Open to Software & Cloud Roles",
-  roles: [
-    "Computer Engineer",
-    "React & TypeScript Developer",
-    "Mobile & Cloud Architect",
-    "AI / ML & Ambient Systems"
-  ],
   summary:
-    "Forward-thinking Computer Engineer specializing in modern web, mobile apps, and cloud technologies. Building scalable solutions with React, TypeScript, serverless architectures, and AI/ML integrations for the era of ambient computing.",
+    "Forward-thinking Computer Engineer specializing in modern web development, mobile applications, and cloud technologies. I build intelligent, scalable products with React, TypeScript, serverless architectures, and applied AI/ML for the era of ambient computing.",
   resumeUrl:
     "https://drive.google.com/file/d/17lEXXo8KHI_zRlFckyCg5Q2LUFczUlEq/view?usp=share_link",
   portfolioUrl: "https://sahil-bhandari.github.io/aboutme",
-  standards: ["React & TypeScript", "Mobile Apps", "Serverless Cloud", "AI / ML"],
   pillars: [
     {
       id: "web",
-      index: "01",
-      title: "Modern Web",
-      subtitle: "React · TypeScript",
-      description: "Component-driven interfaces with strict type safety and fluid 60fps UX.",
-      highlights: ["React", "TypeScript", "a11y"],
+      title: "Web Platforms",
+      detail: "Component-driven React & TypeScript interfaces built for speed and clarity.",
+      tags: ["React", "TypeScript", "Accessible UI"],
       tone: "lavender"
     },
     {
       id: "mobile",
-      index: "02",
       title: "Mobile Apps",
-      subtitle: "Responsive · Touch-First",
-      description: "Adaptive mobile experiences engineered cleanly across phones and foldables.",
-      highlights: ["Mobile UI", "Adaptive", "Motion"],
+      detail: "Adaptive, responsive experiences across phones, foldables, and tablets.",
+      tags: ["Mobile UX", "Cross-Device", "Fluid Motion"],
       tone: "sky"
     },
     {
       id: "cloud",
-      index: "03",
       title: "Cloud & Serverless",
-      subtitle: "Elastic · Scalable",
-      description: "Serverless APIs and cloud-native workflows built for resilient scaling.",
-      highlights: ["Serverless", "Cloud", "CI/CD"],
+      detail: "Scalable serverless workflows and clean deployment pipelines.",
+      tags: ["Serverless", "Cloud Native", "CI/CD"],
       tone: "mint"
     },
     {
       id: "ai",
-      index: "04",
       title: "AI / ML & Ambient",
-      subtitle: "Intelligent · Context-Aware",
-      description: "Practical AI/ML integrations blended seamlessly into everyday software.",
-      highlights: ["AI / ML", "Ambient", "Automation"],
-      tone: "rose"
+      detail: "Thoughtful AI integrations that make everyday software feel effortless.",
+      tags: ["AI / ML", "Ambient UX", "Automation"],
+      tone: "peach"
     }
   ] as EngineeringPillar[],
   socials: [
     {
       id: "linkedin",
       label: "LinkedIn",
-      handle: "in/sahilumeshbhandari",
+      handle: "sahilumeshbhandari",
       href: "https://www.linkedin.com/in/sahilumeshbhandari/",
       icon: faLinkedin,
       tier: "primary",
-      description: "Career history & direct messaging",
-      pastelTint: "#7dd3fc"
+      pastelTint: "#93c5fd"
     },
     {
       id: "github",
@@ -102,7 +84,6 @@ export const PROFILE = {
       href: "https://github.com/sahil-bhandari",
       icon: faGithub,
       tier: "primary",
-      description: "Repositories & engineering code",
       pastelTint: "#c4b5fd"
     },
     {
@@ -112,7 +93,6 @@ export const PROFILE = {
       href: "https://www.hackerrank.com/sahil_bhandari?hr_r=1",
       icon: faHackerrank,
       tier: "primary",
-      description: "Algorithms & coding challenges",
       pastelTint: "#86efac"
     },
     {
@@ -122,7 +102,6 @@ export const PROFILE = {
       href: "https://www.xing.com/profile/Sahil_Bhandari4",
       icon: faXing,
       tier: "secondary",
-      description: "Professional network",
       pastelTint: "#99f6e4"
     },
     {
@@ -132,7 +111,6 @@ export const PROFILE = {
       href: "https://twitter.com/sahil_bhandari_",
       icon: faTwitter,
       tier: "secondary",
-      description: "Tech updates",
       pastelTint: "#bae6fd"
     },
     {
@@ -142,7 +120,6 @@ export const PROFILE = {
       href: "https://www.facebook.com/saheel.supersoul",
       icon: faFacebook,
       tier: "secondary",
-      description: "Social profile",
       pastelTint: "#fbcfe8"
     }
   ] as SocialProfile[]
