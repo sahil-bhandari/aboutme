@@ -20,6 +20,17 @@
   transition: background-color 0.3s ease, border-color 0.25s ease;
 }
 
+[data-theme="light"] .nav-bar {
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 10px 28px -14px rgba(72, 62, 138, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="light"] .nav-monogram {
+  border-color: rgba(167, 152, 238, 0.35);
+}
+
 .nav-brand {
   display: inline-flex;
   align-items: center;

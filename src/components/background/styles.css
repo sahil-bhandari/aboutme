@@ -8,140 +8,78 @@
 }
 
 .ambient-backdrop.is-dark {
-  background: radial-gradient(ellipse 100% 75% at 50% 0%, #171a29 0%, #11131c 68%);
+  background: radial-gradient(ellipse 110% 80% at 50% 0%, #171a2b 0%, #10121b 70%);
 }
 
 .ambient-backdrop.is-light {
-  background: radial-gradient(ellipse 100% 75% at 50% 0%, #f0ecf9 0%, #f7f5fb 68%);
+  background: linear-gradient(145deg, #f8f6ff 0%, #f1f6fe 52%, #fef6f0 100%);
 }
 
-/* Soft pastel diffused washes */
-.ambient-wash {
+/* Fluid morphing pastel aurora blobs */
+.ambient-mesh {
   position: absolute;
   border-radius: 50%;
-  filter: blur(100px);
-  -webkit-filter: blur(100px);
+  filter: blur(80px);
+  -webkit-filter: blur(80px);
   will-change: transform;
-  transition: opacity 0.4s ease;
 }
 
-.ambient-wash-lavender {
-  width: 50vw;
-  height: 50vw;
-  max-width: 580px;
-  max-height: 580px;
+.ambient-mesh-one {
+  width: 54vw;
+  height: 54vw;
+  max-width: 640px;
+  max-height: 640px;
   min-width: 240px;
   min-height: 240px;
-  top: -18%;
-  left: -8%;
-  animation: gentleDriftA 26s ease-in-out infinite alternate;
+  top: -16%;
+  left: -10%;
+  animation: fluidOrbitA 12s ease-in-out infinite alternate;
 }
 
-.ambient-wash-sky {
-  width: 42vw;
-  height: 42vw;
-  max-width: 500px;
-  max-height: 500px;
-  min-width: 210px;
-  min-height: 210px;
-  top: 10%;
-  right: -10%;
-  animation: gentleDriftB 30s ease-in-out infinite alternate;
+.ambient-mesh-two {
+  width: 48vw;
+  height: 48vw;
+  max-width: 560px;
+  max-height: 560px;
+  min-width: 220px;
+  min-height: 220px;
+  top: 6%;
+  right: -12%;
+  animation: fluidOrbitB 14s ease-in-out infinite alternate;
 }
 
-.ambient-wash-peach {
-  width: 38vw;
-  height: 38vw;
-  max-width: 440px;
-  max-height: 440px;
-  min-width: 190px;
-  min-height: 190px;
+.ambient-mesh-three {
+  width: 46vw;
+  height: 46vw;
+  max-width: 520px;
+  max-height: 520px;
+  min-width: 200px;
+  min-height: 200px;
   bottom: -16%;
-  left: 28%;
-  animation: gentleDriftA 32s ease-in-out infinite alternate-reverse;
+  left: 22%;
+  animation: fluidOrbitC 13s ease-in-out infinite alternate;
 }
 
-.is-dark .ambient-wash-lavender {
-  background: radial-gradient(circle, rgba(205, 197, 255, 0.14) 0%, transparent 70%);
+.is-dark .ambient-mesh-one {
+  background: radial-gradient(circle, rgba(196, 181, 253, 0.2) 0%, transparent 70%);
 }
-.is-dark .ambient-wash-sky {
-  background: radial-gradient(circle, rgba(169, 217, 250, 0.12) 0%, transparent 70%);
+.is-dark .ambient-mesh-two {
+  background: radial-gradient(circle, rgba(147, 213, 255, 0.16) 0%, transparent 70%);
 }
-.is-dark .ambient-wash-peach {
-  background: radial-gradient(circle, rgba(248, 203, 184, 0.09) 0%, transparent 70%);
-}
-
-.is-light .ambient-wash-lavender {
-  background: radial-gradient(circle, rgba(196, 181, 253, 0.34) 0%, transparent 70%);
-}
-.is-light .ambient-wash-sky {
-  background: radial-gradient(circle, rgba(186, 230, 253, 0.36) 0%, transparent 70%);
-}
-.is-light .ambient-wash-peach {
-  background: radial-gradient(circle, rgba(254, 215, 170, 0.3) 0%, transparent 70%);
+.is-dark .ambient-mesh-three {
+  background: radial-gradient(circle, rgba(152, 232, 200, 0.14) 0%, transparent 70%);
 }
 
-/* Precision architectural dot matrix */
-.ambient-dot-grid {
-  position: absolute;
-  inset: 0;
-  background-size: 28px 28px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 90%);
-  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 90%);
+.is-light .ambient-mesh-one {
+  background: radial-gradient(circle, rgba(196, 181, 253, 0.5) 0%, transparent 70%);
+}
+.is-light .ambient-mesh-two {
+  background: radial-gradient(circle, rgba(147, 213, 255, 0.5) 0%, transparent 70%);
+}
+.is-light .ambient-mesh-three {
+  background: radial-gradient(circle, rgba(253, 207, 184, 0.46) 0%, transparent 70%);
 }
 
-.is-dark .ambient-dot-grid {
-  background-image: radial-gradient(rgba(226, 232, 240, 0.09) 1px, transparent 1px);
-}
-
-.is-light .ambient-dot-grid {
-  background-image: radial-gradient(rgba(45, 50, 80, 0.08) 1px, transparent 1px);
-}
-
-/* Delicate orbital rings */
-.ambient-orbits {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-}
-
-.orbit-ring {
-  transform-origin: 620px 390px;
-}
-
-.orbit-ring circle {
-  stroke-width: 1;
-  transition: stroke 0.35s ease;
-}
-
-.is-dark .orbit-ring circle {
-  stroke: rgba(205, 197, 255, 0.075);
-}
-
-.is-light .orbit-ring circle {
-  stroke: rgba(91, 73, 184, 0.08);
-}
-
-.orbit-ring-slow {
-  animation: orbitSpin 120s linear infinite;
-}
-
-.orbit-ring-reverse {
-  animation: orbitSpin 160s linear infinite reverse;
-}
-
-@keyframes orbitSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Interactive anti-gravity pastel mote canvas */
 .ambient-canvas {
   position: absolute;
   inset: 0;
@@ -149,28 +87,38 @@
   height: 100%;
 }
 
-@keyframes gentleDriftA {
-  from {
+@keyframes fluidOrbitA {
+  0% {
     transform: translate3d(0, 0, 0) scale(1);
   }
-  to {
-    transform: translate3d(28px, 20px, 0) scale(1.05);
+  50% {
+    transform: translate3d(65px, 42px, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(24px, 72px, 0) scale(0.98);
   }
 }
 
-@keyframes gentleDriftB {
-  from {
+@keyframes fluidOrbitB {
+  0% {
     transform: translate3d(0, 0, 0) scale(1);
   }
-  to {
-    transform: translate3d(-24px, 18px, 0) scale(1.04);
+  50% {
+    transform: translate3d(-68px, 34px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-26px, -32px, 0) scale(1.03);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ambient-wash,
-  .orbit-ring-slow,
-  .orbit-ring-reverse {
-    animation: none !important;
+@keyframes fluidOrbitC {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-48px, -50px, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(48px, -24px, 0) scale(1);
   }
 }

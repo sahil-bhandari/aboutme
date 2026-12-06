@@ -5,34 +5,41 @@ interface BackgroundProps {
   isDark: boolean;
 }
 
-interface Mote {
-  homeX: number;
-  homeY: number;
+interface FloatingParticle {
   x: number;
   y: number;
   vx: number;
   vy: number;
+  size: number;
   length: number;
-  thickness: number;
-  angle: number;
+  isPill: boolean;
   phase: number;
-  speed: number;
+  speedMul: number;
   colorIndex: number;
   alpha: number;
 }
 
-const DARK_PASTEL_RGB = [
-  [205, 197, 255], // pastel lavender
-  [169, 217, 250], // pastel sky
-  [163, 228, 201], // pastel mint
-  [248, 203, 184]  // pastel peach
+interface Ripple {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  alpha: number;
+  colorIndex: number;
+}
+
+const DARK_PALETTE = [
+  [196, 181, 253], // pastel lavender
+  [147, 213, 255], // pastel sky
+  [152, 232, 200], // pastel mint
+  [251, 198, 224]  // pastel rose-peach
 ];
 
-const LIGHT_PASTEL_RGB = [
-  [110, 92, 214],  // soft indigo-lavender
-  [52, 134, 194],  // soft sky
-  [44, 152, 112],  // soft sage-mint
-  [204, 110, 82]   // soft terracotta-peach
+const LIGHT_PALETTE = [
+  [114, 96, 224],  // luminous lavender-indigo
+  [48, 144, 218],  // clear sky blue
+  [40, 166, 122],  // fresh mint
+  [224, 114, 148]  // soft pastel rose
 ];
 
 const Background: React.FC<BackgroundProps> = ({ isDark }) => {
@@ -50,179 +57,298 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
     }
     if (!ctx) return;
 
-    const prefersReducedMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     let animationId = 0;
-    let width = window.innerWidth;
-    let height = window.innerHeight;
+    let width = window.innerWidth || 1280;
+    let height = window.innerHeight || 720;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let lastTime = performance.now();
 
     const pointer = {
       x: width * 0.5,
       y: height * 0.45,
       targetX: width * 0.5,
       targetY: height * 0.45,
+      prevX: width * 0.5,
+      prevY: height * 0.45,
+      vx: 0,
+      vy: 0,
       active: false,
       strength: 0
     };
 
-    const motes: Mote[] = [];
+    const particles: FloatingParticle[] = [];
+    const ripples: Ripple[] = [];
 
-    const buildField = () => {
-      motes.length = 0;
-      // Golden-angle / jittered architectural distribution for organic balance
+    const createParticle = (index: number): FloatingParticle => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: -(0.35 + Math.random() * 0.65),
+      size: 2.1 + (index % 3) * 0.85,
+      length: 9 + (index % 4) * 3.5,
+      isPill: index % 3 !== 0,
+      phase: Math.random() * Math.PI * 2,
+      speedMul: 0.75 + (index % 5) * 0.15,
+      colorIndex: index % 4,
+      alpha: isDark ? 0.45 + (index % 4) * 0.12 : 0.48 + (index % 4) * 0.12
+    });
+
+    const populate = () => {
+      particles.length = 0;
       const area = width * height;
-      const count = Math.min(130, Math.max(48, Math.floor(area / 11500)));
-      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-      const cx = width * 0.52;
-      const cy = height * 0.48;
-      const maxRadius = Math.hypot(width, height) * 0.56;
-
+      const count = Math.min(110, Math.max(40, Math.floor(area / 14000)));
       for (let i = 0; i < count; i++) {
-        const t = (i + 0.5) / count;
-        const r = Math.sqrt(t) * maxRadius;
-        const theta = i * goldenAngle;
-
-        const jitterX = (Math.sin(i * 12.9898) * 0.5) * 26;
-        const jitterY = (Math.cos(i * 78.233) * 0.5) * 26;
-
-        const homeX = cx + Math.cos(theta) * r + jitterX;
-        const homeY = cy + Math.sin(theta) * r + jitterY;
-
-        motes.push({
-          homeX,
-          homeY,
-          x: homeX,
-          y: homeY,
-          vx: 0,
-          vy: 0,
-          length: 4 + (i % 4) * 2.2,
-          thickness: 1.25 + (i % 2) * 0.45,
-          angle: theta + Math.PI * 0.5,
-          phase: i * 0.47,
-          speed: 0.00055 + (i % 5) * 0.00014,
-          colorIndex: i % 4,
-          alpha: 0.28 + (i % 5) * 0.09
-        });
+        particles.push(createParticle(i));
       }
     };
 
     const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+      width = window.innerWidth || 1280;
+      height = window.innerHeight || 720;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildField();
+      populate();
     };
 
     resize();
 
-    const palette = isDark ? DARK_PASTEL_RGB : LIGHT_PASTEL_RGB;
-    const influenceRadius = Math.min(230, Math.max(150, width * 0.18));
+    const palette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
 
-    const render = (now: number, animate: boolean) => {
+    const drawFluidRibbons = (t: number) => {
       if (!ctx) return;
+
+      for (let r = 0; r < 3; r++) {
+        const rgb = palette[r];
+        const baseY = height * (0.24 + r * 0.25);
+        const amp = Math.min(88, Math.max(36, height * 0.11));
+        const speed = 0.00095 + r * 0.00028;
+        const phase = r * 2.1;
+
+        const points: Array<{ x: number; y: number }> = [];
+        const segments = 9;
+        const step = width / segments;
+
+        for (let i = -1; i <= segments + 1; i++) {
+          const x = i * step;
+          const wave =
+            Math.sin(x * 0.0038 + t * speed + phase) * amp +
+            Math.cos(x * 0.0021 - t * speed * 0.8 + phase) * (amp * 0.48);
+
+          const pull =
+            pointer.strength > 0.02
+              ? Math.exp(-Math.pow((x - pointer.x) / 280, 2)) *
+                (pointer.y - baseY) *
+                0.24 *
+                pointer.strength
+              : 0;
+
+          points.push({ x, y: baseY + wave + pull });
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length - 1; i++) {
+          const midX = (points[i].x + points[i + 1].x) * 0.5;
+          const midY = (points[i].y + points[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+        }
+
+        ctx.strokeStyle = isDark
+          ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.14)`
+          : `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.18)`;
+        ctx.lineWidth = Math.min(82, Math.max(38, height * 0.075));
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+      }
+    };
+
+    const drawFrame = (now: number) => {
+      if (!ctx) return;
+      const dt = Math.min(36, Math.max(4, now - lastTime)) / 16.667;
+      lastTime = now;
+
       ctx.clearRect(0, 0, width, height);
 
-      // Smoothly ease pointer & interaction strength
-      pointer.x += (pointer.targetX - pointer.x) * 0.14;
-      pointer.y += (pointer.targetY - pointer.y) * 0.14;
-      const targetStrength = pointer.active ? 1 : 0;
-      pointer.strength += (targetStrength - pointer.strength) * 0.08;
+      // Ease pointer & velocity
+      pointer.prevX = pointer.x;
+      pointer.prevY = pointer.y;
+      pointer.x += (pointer.targetX - pointer.x) * Math.min(1, 0.18 * dt);
+      pointer.y += (pointer.targetY - pointer.y) * Math.min(1, 0.18 * dt);
+      pointer.vx = pointer.x - pointer.prevX;
+      pointer.vy = pointer.y - pointer.prevY;
+      pointer.strength +=
+        ((pointer.active ? 1 : 0) - pointer.strength) * Math.min(1, 0.1 * dt);
 
-      // Subtle anti-gravity halo ring around cursor
+      // 1. Smooth pastel silk ribbons
+      drawFluidRibbons(now);
+
+      // 2. Interactive pointer halo
+      const interactRadius = Math.min(240, Math.max(150, width * 0.19));
       if (pointer.strength > 0.02) {
         const halo = ctx.createRadialGradient(
           pointer.x,
           pointer.y,
-          8,
+          4,
           pointer.x,
           pointer.y,
-          influenceRadius * 0.95
+          interactRadius
         );
-        const haloColor = isDark
-          ? `rgba(205, 197, 255, ${(0.075 * pointer.strength).toFixed(3)})`
-          : `rgba(110, 92, 214, ${(0.065 * pointer.strength).toFixed(3)})`;
-        halo.addColorStop(0, haloColor);
+        const coreAlpha = (isDark ? 0.18 : 0.2) * pointer.strength;
+        halo.addColorStop(
+          0,
+          isDark
+            ? `rgba(196, 181, 253, ${coreAlpha.toFixed(3)})`
+            : `rgba(114, 96, 224, ${coreAlpha.toFixed(3)})`
+        );
+        halo.addColorStop(
+          0.55,
+          isDark
+            ? `rgba(147, 213, 255, ${(coreAlpha * 0.45).toFixed(3)})`
+            : `rgba(48, 144, 218, ${(coreAlpha * 0.45).toFixed(3)})`
+        );
         halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, influenceRadius * 0.95, 0, Math.PI * 2);
+        ctx.arc(pointer.x, pointer.y, interactRadius, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      for (let i = 0; i < motes.length; i++) {
-        const m = motes[i];
-        const rgb = palette[m.colorIndex];
+      // 3. Expanding click/tap ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.radius += 5.2 * dt;
+        rp.alpha *= Math.pow(0.955, dt);
 
-        if (animate) {
-          // Gentle zero-gravity float around home coordinates
-          const floatX = Math.sin(now * m.speed + m.phase) * 7;
-          const floatY = Math.cos(now * m.speed * 0.85 + m.phase) * 7;
-          const targetX = m.homeX + floatX;
-          const targetY = m.homeY + floatY;
-
-          // Spring pull back to floating anchor
-          m.vx += (targetX - m.x) * 0.045;
-          m.vy += (targetY - m.y) * 0.045;
-
-          // Anti-gravity repulsion halo around cursor
-          if (pointer.strength > 0.01) {
-            const dx = m.x - pointer.x;
-            const dy = m.y - pointer.y;
-            const dist = Math.hypot(dx, dy);
-
-            if (dist > 0.5 && dist < influenceRadius) {
-              const force = (1 - dist / influenceRadius) * pointer.strength;
-              const push = force * force * 4.4;
-              // Radial anti-gravity lift + slight orbital swirl
-              m.vx += (dx / dist) * push - (dy / dist) * push * 0.22;
-              m.vy += (dy / dist) * push + (dx / dist) * push * 0.22;
-            }
-          }
-
-          m.vx *= 0.82;
-          m.vy *= 0.82;
-          m.x += m.vx;
-          m.y += m.vy;
+        if (rp.alpha < 0.015 || rp.radius >= rp.maxRadius) {
+          ripples.splice(i, 1);
+          continue;
         }
 
-        // Orient mote subtly along velocity or orbital tangent
-        const speedSq = m.vx * m.vx + m.vy * m.vy;
-        const drawAngle =
-          speedSq > 0.08
-            ? Math.atan2(m.vy, m.vx)
-            : m.angle + Math.sin(now * 0.0004 + m.phase) * 0.25;
-
-        const boost = Math.min(0.32, Math.sqrt(speedSq) * 0.08);
-        const alpha = Math.min(0.85, m.alpha + boost);
-
-        ctx.save();
-        ctx.translate(m.x, m.y);
-        ctx.rotate(drawAngle);
-        ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
+        const rgb = palette[rp.colorIndex];
         ctx.beginPath();
-        const halfLen = m.length * 0.5;
-        const r = m.thickness * 0.5;
-        ctx.roundRect
-          ? ctx.roundRect(-halfLen, -r, m.length, m.thickness, r)
-          : ctx.rect(-halfLen, -r, m.length, m.thickness);
-        ctx.fill();
-        ctx.restore();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${rp.alpha.toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (rp.radius > 24) {
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.radius * 0.68, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(rp.alpha * 0.5).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      // 4. Fluid drifting pastel capsules & orbs
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const rgb = palette[p.colorIndex];
+
+        // Flowing spatial field + upward zero-gravity buoyancy
+        const flowAngle =
+          Math.sin(p.x * 0.0042 + now * 0.00065) * 1.55 +
+          Math.cos(p.y * 0.0042 + now * 0.00055 + p.phase) * 1.25;
+
+        p.vx += Math.cos(flowAngle) * 0.036 * p.speedMul * dt;
+        p.vy += (Math.sin(flowAngle) * 0.028 - 0.018) * p.speedMul * dt;
+
+        // Cursor anti-gravity repulsion + wake swirl + subtle glow tether
+        if (pointer.strength > 0.02) {
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < interactRadius) {
+            const falloff = 1 - dist / interactRadius;
+            const push = falloff * falloff * 1.45 * pointer.strength * dt;
+            p.vx += (dx / dist) * push + pointer.vx * 0.055 * falloff;
+            p.vy += (dy / dist) * push + pointer.vy * 0.055 * falloff;
+
+            // Delicate pastel tether to nearby particles around cursor
+            if (dist < interactRadius * 0.72) {
+              ctx.beginPath();
+              ctx.moveTo(pointer.x, pointer.y);
+              ctx.lineTo(p.x, p.y);
+              ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(falloff * 0.22 * pointer.strength).toFixed(3)})`;
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Ripple wave push
+        for (let r = 0; r < ripples.length; r++) {
+          const rp = ripples[r];
+          const rdx = p.x - rp.x;
+          const rdy = p.y - rp.y;
+          const rdist = Math.hypot(rdx, rdy);
+          if (Math.abs(rdist - rp.radius) < 32 && rdist > 1) {
+            p.vx += (rdx / rdist) * 0.65 * dt;
+            p.vy += (rdy / rdist) * 0.65 * dt;
+          }
+        }
+
+        const damping = Math.pow(0.955, dt);
+        p.vx *= damping;
+        p.vy *= damping;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        if (p.x < -24) p.x = width + 24;
+        if (p.x > width + 24) p.x = -24;
+        if (p.y < -24) p.y = height + 24;
+        if (p.y > height + 24) p.y = -24;
+
+        const speed = Math.hypot(p.vx, p.vy);
+        const dynamicAlpha = Math.min(0.92, p.alpha + speed * 0.12);
+
+        if (p.isPill) {
+          const angle = Math.atan2(p.vy, p.vx);
+          const half = p.length * 0.5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(angle);
+          ctx.beginPath();
+          ctx.moveTo(-half, 0);
+          ctx.lineTo(half, 0);
+          ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${dynamicAlpha.toFixed(3)})`;
+          ctx.lineWidth = p.size;
+          ctx.lineCap = "round";
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.95, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${dynamicAlpha.toFixed(3)})`;
+          ctx.fill();
+        }
       }
     };
 
     const tick = (now: number) => {
       if (!document.hidden) {
-        render(now, true);
+        drawFrame(now);
+      } else {
+        lastTime = now;
       }
       animationId = window.requestAnimationFrame(tick);
+    };
+
+    const spawnRipple = (x: number, y: number) => {
+      ripples.push({
+        x,
+        y,
+        radius: 8,
+        maxRadius: Math.min(280, Math.max(170, width * 0.24)),
+        alpha: isDark ? 0.48 : 0.52,
+        colorIndex: Math.floor(Math.random() * 4)
+      });
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -231,25 +357,40 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
       pointer.active = true;
     };
 
+    const onPointerDown = (e: PointerEvent) => {
+      pointer.targetX = e.clientX;
+      pointer.targetY = e.clientY;
+      pointer.active = true;
+      spawnRipple(e.clientX, e.clientY);
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        pointer.targetX = e.touches[0].clientX;
+        pointer.targetY = e.touches[0].clientY;
+        pointer.active = true;
+      }
+    };
+
     const onPointerLeave = () => {
       pointer.active = false;
     };
 
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("pointerleave", onPointerLeave);
     document.addEventListener("mouseleave", onPointerLeave);
 
-    if (prefersReducedMotion) {
-      render(0, false);
-    } else {
-      animationId = window.requestAnimationFrame(tick);
-    }
+    animationId = window.requestAnimationFrame(tick);
 
     return () => {
       if (animationId) window.cancelAnimationFrame(animationId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("mouseleave", onPointerLeave);
     };
@@ -260,28 +401,9 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
       className={`ambient-backdrop ${isDark ? "is-dark" : "is-light"}`}
       aria-hidden="true"
     >
-      {/* Subtle architectural dot-matrix & pastel horizon washes */}
-      <div className="ambient-wash ambient-wash-lavender" />
-      <div className="ambient-wash ambient-wash-sky" />
-      <div className="ambient-wash ambient-wash-peach" />
-      <div className="ambient-dot-grid" />
-
-      {/* Delicate orbital arcs inspired by Antigravity spatial geometry */}
-      <svg
-        className="ambient-orbits"
-        viewBox="0 0 1200 800"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <g className="orbit-ring orbit-ring-slow">
-          <circle cx="620" cy="390" r="240" />
-          <circle cx="620" cy="390" r="370" strokeDasharray="4 10" />
-        </g>
-        <g className="orbit-ring orbit-ring-reverse">
-          <circle cx="620" cy="390" r="510" strokeDasharray="2 14" />
-        </g>
-      </svg>
-
-      {/* Interactive anti-gravity pastel mote field */}
+      <div className="ambient-mesh ambient-mesh-one" />
+      <div className="ambient-mesh ambient-mesh-two" />
+      <div className="ambient-mesh ambient-mesh-three" />
       <canvas ref={canvasRef} className="ambient-canvas" />
     </div>
   );

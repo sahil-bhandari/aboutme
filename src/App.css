@@ -46,17 +46,18 @@
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--btn-primary-shadow);
   transition:
     transform 0.22s var(--ease-spring),
-    background-color 0.2s ease,
+    filter 0.2s ease,
     box-shadow 0.22s ease;
 }
 
 .btn-primary:hover {
   background: var(--btn-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.42);
+  box-shadow: var(--btn-primary-shadow);
+  filter: brightness(1.04);
 }
 
 .btn-primary:active {
@@ -105,8 +106,10 @@
 
 /* Footer */
 .site-footer {
+  position: relative;
+  z-index: 20;
   flex-shrink: 0;
-  padding: 0.55rem 0 0.75rem;
+  padding: 0.5rem 0 0.65rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
