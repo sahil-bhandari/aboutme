@@ -2,6 +2,7 @@ import React, { memo, useCallback, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PROFILE } from "../../data/profile";
 import {
+  CheckIcon,
   CopyIcon,
   DocumentIcon,
   DownloadIcon,
@@ -11,6 +12,7 @@ import "./styles.css";
 
 interface HeroProps {
   downloadUrl: string;
+  linkCopied: boolean;
   onOpenResume: () => void;
   onCopyLink: () => void;
 }
@@ -19,8 +21,16 @@ type MobileTab = "overview" | "details";
 
 const SWIPE_THRESHOLD_PX = 42;
 
+const getHumanGreeting = (): string => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning, I'm";
+  if (hour < 17) return "Good afternoon, I'm";
+  return "Good evening, I'm";
+};
+
 const Hero: React.FC<HeroProps> = ({
   downloadUrl,
+  linkCopied,
   onOpenResume,
   onCopyLink
 }) => {
@@ -173,7 +183,7 @@ const Hero: React.FC<HeroProps> = ({
           </div>
 
           <h1 id="hero-heading" className="hero-heading">
-            <span className="hero-greeting">Hi, I&apos;m</span>
+            <span className="hero-greeting">{getHumanGreeting()}</span>
             <span className="hero-name">{PROFILE.name}</span>
           </h1>
 
@@ -208,12 +218,12 @@ const Hero: React.FC<HeroProps> = ({
 
             <button
               type="button"
-              className="btn-secondary"
+              className={`btn-secondary ${linkCopied ? "is-copied" : ""}`}
               onClick={onCopyLink}
               aria-label="Copy portfolio link"
             >
-              <CopyIcon size={15} />
-              <span>Copy Link</span>
+              {linkCopied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+              <span>{linkCopied ? "Copied!" : "Copy Link"}</span>
             </button>
           </div>
 

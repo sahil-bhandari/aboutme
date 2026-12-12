@@ -98,6 +98,11 @@
   transform: translateY(0) scale(0.985);
 }
 
+.btn-secondary.is-copied {
+  border-color: var(--pastel-mint);
+  color: var(--pastel-mint);
+}
+
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible {
   outline: 2px solid var(--accent-primary);

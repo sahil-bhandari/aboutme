@@ -113,4 +113,19 @@ describe("Sahil Bhandari Resume Portfolio", () => {
     rafSpy.mockRestore();
     HTMLCanvasElement.prototype.getContext = originalGetContext;
   });
+
+  test("shows inline Copied feedback and toast when copying portfolio link", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true
+    });
+
+    render(<App />);
+    const copyBtn = screen.getByRole("button", { name: /Copy portfolio link/i });
+    fireEvent.click(copyBtn);
+
+    expect(writeText).toHaveBeenCalled();
+    expect(await screen.findByText("Copied!")).toBeInTheDocument();
+  });
 });

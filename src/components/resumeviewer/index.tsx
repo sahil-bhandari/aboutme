@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CloseIcon, DownloadIcon, ExternalLinkIcon, ShareIcon } from "../icons";
 import "./styles.css";
 
@@ -56,6 +56,8 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
   onNotify
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const { embedUrl, downloadUrl } = useMemo(
     () => getResumeUrls(resumeUrl),
     [resumeUrl]
@@ -66,11 +68,16 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
       setIsLoaded(false);
       return;
     }
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      previousFocusRef.current?.focus?.();
+    };
   }, [isOpen, onClose]);
 
   const handleShare = useCallback(async () => {
@@ -142,6 +149,7 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
               <DownloadIcon size={16} />
             </a>
             <button
+              ref={closeBtnRef}
               className="resume-icon-btn resume-close"
               onClick={onClose}
               type="button"

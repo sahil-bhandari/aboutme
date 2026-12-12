@@ -15,8 +15,10 @@ function App() {
   const { isDark, toggleTheme } = useTheme();
 
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const notify = useCallback((message: string) => {
     setToastMessage(message);
@@ -27,6 +29,7 @@ function App() {
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
 
@@ -37,6 +40,11 @@ function App() {
 
   const handleCopyLink = useCallback(async () => {
     const copied = await copyTextSafely(PROFILE.portfolioUrl);
+    if (copied) {
+      setLinkCopied(true);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setLinkCopied(false), 2000);
+    }
     notify(copied ? "Portfolio link copied" : "Unable to copy link");
   }, [notify]);
 
@@ -57,6 +65,7 @@ function App() {
 
         <Hero
           downloadUrl={downloadUrl}
+          linkCopied={linkCopied}
           onOpenResume={handleOpenResume}
           onCopyLink={handleCopyLink}
         />
