@@ -125,8 +125,9 @@
 }
 
 .site-footer-note {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: var(--text-dim);
 }
 
 /* Tablet / Foldable */

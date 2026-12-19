@@ -35,9 +35,9 @@
 
   --shadow-card: 0 18px 42px -20px rgba(0, 0, 0, 0.6);
 
-  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -72,11 +72,11 @@
   --pastel-peach: #b45034;
   --pastel-peach-bg: rgba(254, 234, 225, 0.85);
 
-  --accent-primary: #5744b8;
-  --btn-primary-bg: linear-gradient(135deg, #5744b8 0%, #6d5ce0 100%);
-  --btn-primary-hover: linear-gradient(135deg, #4b39a8 0%, #5e4cd1 100%);
+  --accent-primary: #4c3fa3;
+  --btn-primary-bg: #1d1e2f;
+  --btn-primary-hover: #2d2f47;
   --btn-primary-text: #ffffff;
-  --btn-primary-shadow: 0 10px 24px -8px rgba(87, 68, 184, 0.42);
+  --btn-primary-shadow: 0 8px 20px -10px rgba(29, 30, 47, 0.45);
 
   --btn-secondary-bg: rgba(255, 255, 255, 0.82);
   --btn-secondary-hover: #ffffff;

@@ -177,10 +177,7 @@ const Hero: React.FC<HeroProps> = ({
       <div className="hero-panels">
         {/* Left Column: Introduction & Actions */}
         <div className="hero-intro">
-          <div className="hero-availability">
-            <span className="availability-dot" aria-hidden="true" />
-            <span>{PROFILE.statusLabel}</span>
-          </div>
+          <p className="hero-availability">{PROFILE.statusLabel}</p>
 
           <h1 id="hero-heading" className="hero-heading">
             <span className="hero-greeting">{getHumanGreeting()}</span>
@@ -188,7 +185,7 @@ const Hero: React.FC<HeroProps> = ({
           </h1>
 
           <p className="hero-role-line">
-            {PROFILE.headlineRole} &middot; {PROFILE.subtitleRole}
+            {PROFILE.headlineRole} &mdash; {PROFILE.subtitleRole}
           </p>
 
           <p className="hero-bio">{PROFILE.summary}</p>
@@ -251,7 +248,6 @@ const Hero: React.FC<HeroProps> = ({
             <div className="aside-section">
               <div className="aside-heading-row">
                 <span className="aside-heading">Core Focus</span>
-                <span className="aside-meta">4 pillars</span>
               </div>
 
               <div className="focus-grid">
@@ -263,15 +259,11 @@ const Hero: React.FC<HeroProps> = ({
                     <div className="focus-item-top">
                       <span className="focus-dot" aria-hidden="true" />
                       <span className="focus-title">{pillar.title}</span>
+                      <span className="focus-tags-inline">
+                        {pillar.tags.join(" · ")}
+                      </span>
                     </div>
                     <p className="focus-detail">{pillar.detail}</p>
-                    <div className="focus-tags">
-                      {pillar.tags.map((tag) => (
-                        <span key={tag} className="focus-tag">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
                   </div>
                 ))}
               </div>
@@ -282,7 +274,6 @@ const Hero: React.FC<HeroProps> = ({
             <div className="aside-section">
               <div className="aside-heading-row">
                 <span className="aside-heading">Profiles &amp; Code</span>
-                <span className="aside-meta">Verified links</span>
               </div>
 
               <div className="profiles-primary">

@@ -30,10 +30,11 @@ export const PROFILE = {
   name: "Sahil Bhandari",
   initials: "SB",
   headlineRole: "Tech Lead",
-  subtitleRole: "Web · Mobile · Cloud & AI",
-  statusLabel: "Open to Tech Lead & Senior Roles",
+  subtitleRole: "9+ years in web, mobile & cloud",
+  location: "Goa, India",
+  statusLabel: "Open to Tech Lead & Senior roles",
   summary:
-    "Tech Lead with 9+ years of experience building scalable web platforms, native and cross-platform mobile apps, and cloud-ready systems. Focused on React, TypeScript, Node.js, Kotlin, Android SDK, AWS/Azure, and practical AI-assisted workflows.",
+    "I build production web, mobile, and cloud software—currently leading e-Governance portals with React and SQL. Over nine years, I've turned complex requirements into fast, dependable products across agile teams.",
   resumeUrl:
     "https://drive.google.com/file/d/17lEXXo8KHI_zRlFckyCg5Q2LUFczUlEq/view?usp=share_link",
   portfolioUrl: "https://sahil-bhandari.github.io/aboutme",
@@ -41,29 +42,29 @@ export const PROFILE = {
     {
       id: "web",
       title: "Web Platforms",
-      detail: "Scalable React, TypeScript & Node.js architectures built for speed and clarity.",
+      detail: "React, Redux, and TypeScript apps for customer and civic portals.",
       tags: ["React", "TypeScript", "Redux"],
       tone: "lavender"
     },
     {
       id: "mobile",
       title: "Mobile Apps",
-      detail: "Production Android & cross-platform apps engineered for smooth performance.",
+      detail: "Native Android and cross-platform apps shipped via Play Store CI/CD.",
       tags: ["Kotlin", "Android SDK", "Flutter"],
       tone: "sky"
     },
     {
       id: "cloud",
       title: "Cloud & Backend",
-      detail: "Reliable APIs, cloud storage, SQL databases, and automated CI/CD releases.",
+      detail: "REST APIs, AWS S3 uploads, Dockerized services, and relational SQL.",
       tags: ["AWS S3", "Azure", "Docker"],
       tone: "mint"
     },
     {
       id: "ai",
-      title: "AI & Delivery",
-      detail: "Forward Deployed Engineering and AI-assisted workflows for rapid delivery.",
-      tags: ["AI Workflows", "SQL", "CI/CD"],
+      title: "Delivery & AI",
+      detail: "Agile leadership and AI-assisted workflows that keep sprints predictable.",
+      tags: ["SQL", "CI/CD", "AI Workflows"],
       tone: "peach"
     }
   ] as EngineeringPillar[],

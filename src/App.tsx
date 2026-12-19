@@ -74,9 +74,7 @@ function App() {
           <span>
             &copy; {new Date().getFullYear()} {PROFILE.name}
           </span>
-          <span className="site-footer-note">
-            {PROFILE.headlineRole} &middot; {PROFILE.subtitleRole}
-          </span>
+          <span className="site-footer-note">{PROFILE.location}</span>
         </footer>
       </main>
 
