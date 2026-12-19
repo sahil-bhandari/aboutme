@@ -29,11 +29,11 @@ export interface EngineeringPillar {
 export const PROFILE = {
   name: "Sahil Bhandari",
   initials: "SB",
-  headlineRole: "Computer Engineer",
+  headlineRole: "Tech Lead",
   subtitleRole: "Web · Mobile · Cloud & AI",
-  statusLabel: "Open to Software & Cloud Roles",
+  statusLabel: "Open to Tech Lead & Senior Roles",
   summary:
-    "Forward-thinking Computer Engineer specializing in modern web development, mobile applications, and cloud technologies. I build intelligent, scalable products with React, TypeScript, serverless architectures, and applied AI/ML for the era of ambient computing.",
+    "Tech Lead with 9+ years of experience building scalable web platforms, native and cross-platform mobile apps, and cloud-ready systems. Focused on React, TypeScript, Node.js, Kotlin, Android SDK, AWS/Azure, and practical AI-assisted workflows.",
   resumeUrl:
     "https://drive.google.com/file/d/17lEXXo8KHI_zRlFckyCg5Q2LUFczUlEq/view?usp=share_link",
   portfolioUrl: "https://sahil-bhandari.github.io/aboutme",
@@ -41,29 +41,29 @@ export const PROFILE = {
     {
       id: "web",
       title: "Web Platforms",
-      detail: "Component-driven React & TypeScript interfaces built for speed and clarity.",
-      tags: ["React", "TypeScript", "Accessible UI"],
+      detail: "Scalable React, TypeScript & Node.js architectures built for speed and clarity.",
+      tags: ["React", "TypeScript", "Redux"],
       tone: "lavender"
     },
     {
       id: "mobile",
       title: "Mobile Apps",
-      detail: "Adaptive, responsive experiences across phones, foldables, and tablets.",
-      tags: ["Mobile UX", "Cross-Device", "Fluid Motion"],
+      detail: "Production Android & cross-platform apps engineered for smooth performance.",
+      tags: ["Kotlin", "Android SDK", "Flutter"],
       tone: "sky"
     },
     {
       id: "cloud",
-      title: "Cloud & Serverless",
-      detail: "Scalable serverless workflows and clean deployment pipelines.",
-      tags: ["Serverless", "Cloud Native", "CI/CD"],
+      title: "Cloud & Backend",
+      detail: "Reliable APIs, cloud storage, SQL databases, and automated CI/CD releases.",
+      tags: ["AWS S3", "Azure", "Docker"],
       tone: "mint"
     },
     {
       id: "ai",
-      title: "AI / ML & Ambient",
-      detail: "Thoughtful AI integrations that make everyday software feel effortless.",
-      tags: ["AI / ML", "Ambient UX", "Automation"],
+      title: "AI & Delivery",
+      detail: "Forward Deployed Engineering and AI-assisted workflows for rapid delivery.",
+      tags: ["AI Workflows", "SQL", "CI/CD"],
       tone: "peach"
     }
   ] as EngineeringPillar[],
