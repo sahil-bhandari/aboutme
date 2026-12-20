@@ -34,7 +34,7 @@ export const PROFILE = {
   location: "Goa, India",
   statusLabel: "Open to Tech Lead & Senior roles",
   summary:
-    "I build production web, mobile, and cloud software—currently leading e-Governance portals with React and SQL. Over nine years, I've turned complex requirements into fast, dependable products across agile teams.",
+    "I build reliable web, mobile, and cloud software end to end. Over 9+ years, I've led agile teams, shipped production apps across stacks, and turned complex problems into clean, maintainable systems.",
   resumeUrl:
     "https://drive.google.com/file/d/17lEXXo8KHI_zRlFckyCg5Q2LUFczUlEq/view?usp=share_link",
   portfolioUrl: "https://sahil-bhandari.github.io/aboutme",
@@ -63,7 +63,7 @@ export const PROFILE = {
     {
       id: "ai",
       title: "Delivery & AI",
-      detail: "Agile leadership and AI-assisted workflows that keep sprints predictable.",
+      detail: "Agile leadership and AI-assisted workflows for steady delivery.",
       tags: ["SQL", "CI/CD", "AI Workflows"],
       tone: "peach"
     }

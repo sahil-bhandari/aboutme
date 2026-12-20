@@ -154,18 +154,24 @@ const Hero: React.FC<HeroProps> = ({
           aria-hidden="true"
         />
         <button
+          id="tab-overview"
           type="button"
           role="tab"
           aria-selected={mobileTab === "overview"}
+          aria-controls="panel-overview"
+          tabIndex={mobileTab === "overview" ? 0 : -1}
           className={`mobile-switch-btn ${mobileTab === "overview" ? "is-active" : ""}`}
           onClick={() => setMobileTab("overview")}
         >
           Overview
         </button>
         <button
+          id="tab-details"
           type="button"
           role="tab"
           aria-selected={mobileTab === "details"}
+          aria-controls="panel-details"
+          tabIndex={mobileTab === "details" ? 0 : -1}
           className={`mobile-switch-btn ${mobileTab === "details" ? "is-active" : ""}`}
           onClick={() => setMobileTab("details")}
         >
@@ -176,7 +182,12 @@ const Hero: React.FC<HeroProps> = ({
       {/* Swipeable Content Viewport on Mobile / 2-Column Grid on Desktop */}
       <div className="hero-panels">
         {/* Left Column: Introduction & Actions */}
-        <div className="hero-intro">
+        <div
+          id="panel-overview"
+          className="hero-intro"
+          role="region"
+          aria-labelledby="hero-heading"
+        >
           <p className="hero-availability">{PROFILE.statusLabel}</p>
 
           <h1 id="hero-heading" className="hero-heading">
@@ -185,7 +196,7 @@ const Hero: React.FC<HeroProps> = ({
           </h1>
 
           <p className="hero-role-line">
-            {PROFILE.headlineRole} &mdash; {PROFILE.subtitleRole}
+            {PROFILE.headlineRole} with {PROFILE.subtitleRole}
           </p>
 
           <p className="hero-bio">{PROFILE.summary}</p>
@@ -243,7 +254,11 @@ const Hero: React.FC<HeroProps> = ({
         </div>
 
         {/* Right Column: Focus Areas & Profiles */}
-        <aside className="hero-aside" aria-label="Focus areas and profiles">
+        <aside
+          id="panel-details"
+          className="hero-aside"
+          aria-label="Focus areas and profiles"
+        >
           <div className="aside-card">
             <div className="aside-section">
               <div className="aside-heading-row">
@@ -273,7 +288,7 @@ const Hero: React.FC<HeroProps> = ({
 
             <div className="aside-section">
               <div className="aside-heading-row">
-                <span className="aside-heading">Profiles &amp; Code</span>
+                <span className="aside-heading">Find Me Online</span>
               </div>
 
               <div className="profiles-primary">

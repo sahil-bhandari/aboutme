@@ -122,3 +122,15 @@
     transform: translate3d(48px, -24px, 0) scale(1);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-mesh-one {
+    animation-duration: 38s;
+  }
+  .ambient-mesh-two {
+    animation-duration: 44s;
+  }
+  .ambient-mesh-three {
+    animation-duration: 40s;
+  }
+}

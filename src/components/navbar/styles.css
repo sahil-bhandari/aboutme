@@ -133,21 +133,29 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  height: 34px;
+  height: 36px;
   padding: 0 0.9rem;
   border-radius: 10px;
-  border: none;
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-text);
+  border: 1px solid var(--border-strong);
+  background: var(--btn-secondary-bg);
+  color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.2s var(--ease-spring), background-color 0.2s ease;
+  transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .nav-resume-btn:hover {
-  background: var(--btn-primary-hover);
+  background: var(--btn-secondary-hover);
+  border-color: var(--accent-primary);
   transform: translateY(-1px);
+}
+
+@media (max-width: 859px) {
+  .nav-theme-btn,
+  .nav-resume-btn {
+    min-height: 40px;
+  }
 }
 
 .nav-resume-btn:focus-visible {

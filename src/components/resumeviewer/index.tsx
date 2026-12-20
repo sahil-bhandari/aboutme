@@ -56,6 +56,7 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
   onNotify
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const { embedUrl, downloadUrl } = useMemo(
@@ -70,9 +71,33 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
     }
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     closeBtnRef.current?.focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !dialogRef.current) return;
+
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
@@ -111,7 +136,11 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
       aria-modal="true"
       aria-labelledby="resume-title"
     >
-      <div className="resume-dialog" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={dialogRef}
+        className="resume-dialog"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="resume-header">
           <div className="resume-header-text">
             <h3 id="resume-title">{name} — Resume</h3>

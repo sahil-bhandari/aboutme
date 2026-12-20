@@ -229,7 +229,7 @@
 .focus-tags-inline {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   color: var(--text-dim);
   white-space: nowrap;
 }
@@ -242,30 +242,35 @@
   color: var(--text-muted);
 }
 
-/* Primary Social Links — clean unboxed rows */
+/* Primary Social Links — symmetrical hairline list matching Core Focus */
 .profiles-primary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 .profile-link-card {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 0.5rem;
-  border-radius: 9px;
-  border: 1px solid transparent;
+  gap: 0.65rem;
+  padding: 0.48rem 0.35rem;
+  border-radius: 8px;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
   background: transparent;
   text-decoration: none;
   color: var(--text-primary);
   min-width: 0;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: background-color 0.2s ease, padding-left 0.2s var(--ease-spring);
+}
+
+.profile-link-card:last-child {
+  border-bottom: none;
 }
 
 .profile-link-card:hover {
-  border-color: var(--border-subtle);
   background: var(--bg-surface-soft);
+  padding-left: 0.6rem;
 }
 
 .profile-link-card:focus-visible {
@@ -294,7 +299,9 @@
 
 .profile-link-text {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.55rem;
   min-width: 0;
   flex: 1;
 }
@@ -308,7 +315,7 @@
 
 .profile-link-handle {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -372,7 +379,7 @@
 }
 
 /* ─── Shorter Desktop / Laptop Viewports (e.g. 1280x640 / 1366x660) ─── */
-@media (min-width: 760px) and (max-height: 700px) {
+@media (min-width: 860px) and (max-height: 700px) {
   .focus-detail {
     display: none;
   }
@@ -387,7 +394,7 @@
   }
 }
 
-@media (min-width: 760px) and (max-height: 600px) {
+@media (min-width: 860px) and (max-height: 600px) {
   .focus-tags-inline {
     display: none;
   }
@@ -397,8 +404,8 @@
   }
 }
 
-/* ─── Unfolded Foldable & Compact Desktop (760px - 980px) ─── */
-@media (min-width: 760px) and (max-width: 980px) {
+/* ─── Compact Desktop (860px - 1020px) ─── */
+@media (min-width: 860px) and (max-width: 1020px) {
   .hero-panels {
     gap: 1.15rem;
   }
@@ -406,18 +413,10 @@
   .focus-detail {
     display: none;
   }
-
-  .profiles-primary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .profiles-primary > .profile-link-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
 }
 
-/* ─── Normal Mobile & Folded Cover Screens (< 760px) ─── */
-@media (max-width: 759px) {
+/* ─── Portrait Tablet, Mobile & Folded Cover Screens (< 860px) ─── */
+@media (max-width: 859px) {
   .hero-stage {
     justify-content: flex-start;
     gap: 0.55rem;
@@ -460,6 +459,7 @@
   .mobile-switch-btn {
     position: relative;
     z-index: 1;
+    min-height: 40px;
     padding: 0.45rem 0.75rem;
     border: none;
     border-radius: 9px;
@@ -543,14 +543,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 10px;
     border: none;
     background: transparent;
     color: var(--text-secondary);
     text-decoration: none;
-    font-size: 0.96rem;
+    font-size: 1rem;
     transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   }
 
@@ -558,6 +558,11 @@
     transform: translateY(-1px);
     background: var(--bg-surface-soft);
     color: var(--text-primary);
+  }
+
+  .quick-social-circle:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
   }
 
   /* Compact Focus & Links view bounded strictly inside .hero-panels */
@@ -595,16 +600,12 @@
   }
 
   .profiles-primary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.42rem;
-  }
-
-  .profiles-primary > .profile-link-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+    gap: 0;
   }
 
   .profile-link-card {
-    padding: 0.42rem 0.52rem;
+    min-height: 40px;
+    padding: 0.45rem 0.35rem;
   }
 
   .mobile-swipe-hint {
@@ -638,7 +639,7 @@
 }
 
 /* Short mobile screens (e.g., iPhone SE 375x667) */
-@media (max-width: 759px) and (max-height: 690px) {
+@media (max-width: 859px) and (max-height: 690px) {
   .hero-intro {
     padding: 0.8rem 0.8rem;
     gap: 0.42rem;
@@ -695,8 +696,10 @@
     padding: 0.46rem 0.35rem;
   }
 
-  .profiles-primary {
-    grid-template-columns: 1fr;
+  .profile-link-text {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.08rem;
   }
 
   .aside-card {
@@ -705,7 +708,6 @@
   }
 }
 
-[data-theme="light"] .nav-bar,
 [data-theme="light"] .hero-intro,
 [data-theme="light"] .mobile-view-switch {
   border-color: rgba(255, 255, 255, 0.88);

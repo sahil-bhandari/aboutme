@@ -9,6 +9,19 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#11131c" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("sahil-resume-theme");
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", t === "light" ? "#f6f4fa" : "#11131c");
+        } catch (e) {}
+      })();
+    </script>
     <meta name="robots" content="index, follow" />
     <meta
       name="description"

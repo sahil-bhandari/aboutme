@@ -17,8 +17,19 @@ function App() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const mainEl = mainRef.current;
+    if (!mainEl) return;
+    if (isResumeOpen) {
+      mainEl.setAttribute("inert", "");
+    } else {
+      mainEl.removeAttribute("inert");
+    }
+  }, [isResumeOpen]);
 
   const notify = useCallback((message: string) => {
     setToastMessage(message);
@@ -56,7 +67,7 @@ function App() {
 
       <Background isDark={isDark} />
 
-      <main id="main-content" className="app-main">
+      <main id="main-content" ref={mainRef} className="app-main">
         <Navbar
           isDark={isDark}
           onToggleTheme={toggleTheme}

@@ -57,6 +57,11 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
     }
     if (!ctx) return;
 
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionScale = prefersReducedMotion ? 0.28 : 1;
+
     let animationId = 0;
     let width = window.innerWidth || 1280;
     let height = window.innerHeight || 720;
@@ -169,7 +174,7 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
 
     const drawFrame = (now: number) => {
       if (!ctx) return;
-      const dt = Math.min(36, Math.max(4, now - lastTime)) / 16.667;
+      const dt = (Math.min(36, Math.max(4, now - lastTime)) / 16.667) * motionScale;
       lastTime = now;
 
       ctx.clearRect(0, 0, width, height);
@@ -185,7 +190,7 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
         ((pointer.active ? 1 : 0) - pointer.strength) * Math.min(1, 0.1 * dt);
 
       // 1. Smooth pastel silk ribbons
-      drawFluidRibbons(now);
+      drawFluidRibbons(now * motionScale);
 
       // 2. Interactive pointer halo
       const interactRadius = Math.min(240, Math.max(150, width * 0.19));
