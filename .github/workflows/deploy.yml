@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -44,6 +44,21 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./build
+
+      - name: Sync gh-pages branch (no duplicate build)
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          TMP_DIR=$(mktemp -d)
+          cp -r build/. "$TMP_DIR/"
+          touch "$TMP_DIR/.nojekyll"
+          git checkout --orphan gh-pages-tmp
+          git rm -rf . >/dev/null 2>&1 || true
+          cp -r "$TMP_DIR"/. .
+          git add -A
+          git commit -m "Sync gh-pages from ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages --force
+          rm -rf "$TMP_DIR"
 
   deploy:
     environment:
