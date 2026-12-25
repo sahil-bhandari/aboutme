@@ -37,7 +37,7 @@ export const PROFILE = {
     "I build reliable web, mobile, and cloud software end to end. Over 9+ years, I've led agile teams, shipped production apps across stacks, and turned complex problems into clean, maintainable systems.",
   resumeUrl:
     "https://drive.google.com/file/d/17lEXXo8KHI_zRlFckyCg5Q2LUFczUlEq/view?usp=share_link",
-  portfolioUrl: "https://sahil-bhandari.github.io/aboutme",
+  portfolioUrl: "https://sahil-bhandari.github.io/aboutme/",
   pillars: [
     {
       id: "web",

@@ -24,24 +24,9 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   render() {
     if (this.state.hasError) {
       return (
-        <main
-          style={{
-            minHeight: "100vh",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "2rem",
-            textAlign: "center",
-            gap: "1rem",
-            color: "var(--text-primary)",
-            backgroundColor: "var(--bg-canvas)"
-          }}
-        >
-          <h1 style={{ margin: 0, fontFamily: "var(--font-display)" }}>
-            {PROFILE.name}
-          </h1>
-          <p style={{ margin: 0, color: "var(--text-secondary)", maxWidth: "420px" }}>
+        <main className="error-boundary">
+          <h1 className="error-boundary-title">{PROFILE.name}</h1>
+          <p className="error-boundary-text">
             Something went wrong while rendering the page. You can still view the
             resume PDF directly below.
           </p>

@@ -56,6 +56,7 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
   onNotify
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isTimedOut, setIsTimedOut] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -67,6 +68,17 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       setIsLoaded(false);
+      setIsTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setIsTimedOut(true);
+    }, 7000);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) {
       return;
     }
     previousFocusRef.current = document.activeElement as HTMLElement | null;
@@ -193,15 +205,21 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
         <div className="resume-body">
           {!isLoaded && (
             <div className="resume-loading">
-              <div className="resume-spinner" />
-              <span>Loading preview…</span>
+              {!isTimedOut && <div className="resume-spinner" />}
+              <span>
+                {isTimedOut
+                  ? "Preview is taking longer than expected."
+                  : "Loading preview…"}
+              </span>
               <a
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="resume-fallback-link"
               >
-                Blocked by browser shields? Open PDF directly
+                {isTimedOut
+                  ? "Open PDF directly"
+                  : "Blocked by browser shields? Open PDF directly"}
               </a>
             </div>
           )}
