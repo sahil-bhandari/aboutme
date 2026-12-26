@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import App from "./App";
 
@@ -20,14 +20,16 @@ describe("Sahil Bhandari Resume Portfolio", () => {
     ).toBeInTheDocument();
   });
 
-  test("opens and closes the resume modal", () => {
+  test("opens and closes the resume modal", async () => {
     render(<App />);
     fireEvent.click(
       screen.getByRole("button", { name: /View interactive resume/i })
     );
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Close/i }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   test("toggles between light and dark themes", () => {

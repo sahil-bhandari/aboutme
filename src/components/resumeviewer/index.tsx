@@ -10,6 +10,8 @@ interface ResumeModalProps {
   onNotify: (message: string) => void;
 }
 
+const EXIT_ANIMATION_MS = 220;
+
 export function getResumeUrls(resumeUrl: string) {
   const fileId = resumeUrl.match(/\/d\/(.*?)\/view/)?.[1];
   return {
@@ -55,30 +57,80 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
   name,
   onNotify
 }) => {
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isClosing, setIsClosing] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isTimedOut, setIsTimedOut] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const sharePulseTimerRef = useRef<number | null>(null);
+
   const { embedUrl, downloadUrl } = useMemo(
     () => getResumeUrls(resumeUrl),
     [resumeUrl]
   );
 
+  // Coordinate mount/unmount with exit animation
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
+      setShouldRender(true);
+      setIsClosing(false);
+      return;
+    }
+
+    if (!shouldRender) {
       setIsLoaded(false);
       setIsTimedOut(false);
       return;
     }
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      setShouldRender(false);
+      setIsClosing(false);
+      setIsLoaded(false);
+      setIsTimedOut(false);
+      return;
+    }
+
+    setIsClosing(true);
+    const exitTimer = window.setTimeout(() => {
+      setShouldRender(false);
+      setIsClosing(false);
+      setIsLoaded(false);
+      setIsTimedOut(false);
+    }, EXIT_ANIMATION_MS);
+
+    return () => window.clearTimeout(exitTimer);
+  }, [isOpen, shouldRender]);
+
+  // Loading timeout fallback
+  useEffect(() => {
+    if (!isOpen || isLoaded) return;
     const timer = window.setTimeout(() => {
       setIsTimedOut(true);
     }, 7000);
     return () => window.clearTimeout(timer);
-  }, [isOpen]);
+  }, [isOpen, isLoaded]);
 
+  // Clear share pulse timer on unmount
   useEffect(() => {
-    if (!isOpen) {
+    return () => {
+      if (sharePulseTimerRef.current) {
+        window.clearTimeout(sharePulseTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Focus trap and keyboard handling while open
+  useEffect(() => {
+    if (!isOpen || !shouldRender) {
       return;
     }
     previousFocusRef.current = document.activeElement as HTMLElement | null;
@@ -115,9 +167,17 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
       window.removeEventListener("keydown", onKey);
       previousFocusRef.current?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, shouldRender, onClose]);
 
   const handleShare = useCallback(async () => {
+    setIsSharing(true);
+    if (sharePulseTimerRef.current) {
+      window.clearTimeout(sharePulseTimerRef.current);
+    }
+    sharePulseTimerRef.current = window.setTimeout(() => {
+      setIsSharing(false);
+    }, 450);
+
     const shareData = {
       title: `${name}'s Resume`,
       text: `Check out ${name}'s resume`,
@@ -138,29 +198,34 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
     onNotify(copied ? "Resume link copied" : "Unable to copy link");
   }, [name, onNotify, resumeUrl]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
+
+  const stateClass = isClosing ? "is-closing" : "is-open";
 
   return (
     <div
-      className="resume-overlay"
+      className={`resume-overlay ${stateClass}`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="resume-title"
+      aria-hidden={isClosing}
     >
       <div
         ref={dialogRef}
-        className="resume-dialog"
+        className={`resume-dialog ${stateClass}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="resume-header">
           <div className="resume-header-text">
             <h3 id="resume-title">{name} — Resume</h3>
-            <span className="resume-hint">Esc to close</span>
+            <span className="resume-hint">
+              {isLoaded ? "Esc to close" : "Preparing document…"}
+            </span>
           </div>
           <div className="resume-actions">
             <button
-              className="resume-icon-btn"
+              className={`resume-icon-btn ${isSharing ? "is-pulsing" : ""}`}
               onClick={handleShare}
               type="button"
               title="Share or copy link"
@@ -200,12 +265,33 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
               <CloseIcon size={17} />
             </button>
           </div>
+          <div
+            className={`resume-progress-track ${isLoaded ? "is-complete" : ""}`}
+            aria-hidden="true"
+          >
+            <div className="resume-progress-bar" />
+          </div>
         </div>
 
         <div className="resume-body">
-          {!isLoaded && (
-            <div className="resume-loading">
-              {!isTimedOut && <div className="resume-spinner" />}
+          <div
+            className={`resume-loading ${isLoaded ? "is-hidden" : ""}`}
+            aria-hidden={isLoaded}
+          >
+            <div className="resume-skeleton-page" aria-hidden="true">
+              <div className="skel-row skel-title" />
+              <div className="skel-row skel-subtitle" />
+              <div className="skel-divider" />
+              <div className="skel-row skel-heading" />
+              <div className="skel-row skel-line" />
+              <div className="skel-row skel-line skel-short" />
+              <div className="skel-row skel-line" />
+              <div className="skel-divider" />
+              <div className="skel-row skel-heading" />
+              <div className="skel-row skel-line" />
+              <div className="skel-row skel-line skel-med" />
+            </div>
+            <div className="resume-loading-meta">
               <span>
                 {isTimedOut
                   ? "Preview is taking longer than expected."
@@ -222,7 +308,8 @@ const ResumeModal: React.FC<ResumeModalProps> = ({
                   : "Blocked by browser shields? Open PDF directly"}
               </a>
             </div>
-          )}
+          </div>
+
           <iframe
             src={embedUrl}
             title={`${name}'s Resume`}
