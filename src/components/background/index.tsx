@@ -60,7 +60,7 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
     const prefersReducedMotion =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const motionScale = prefersReducedMotion ? 0.28 : 1;
+    const motionScale = prefersReducedMotion ? 0 : 1;
 
     let animationId = 0;
     let width = window.innerWidth || 1280;
@@ -337,13 +337,41 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
       }
     };
 
-    const tick = (now: number) => {
-      if (!document.hidden) {
-        drawFrame(now);
-      } else {
-        lastTime = now;
+    const stopLoop = () => {
+      if (animationId) {
+        window.cancelAnimationFrame(animationId);
+        animationId = 0;
       }
+    };
+
+    const tick = (now: number) => {
+      animationId = 0;
+      if (document.hidden || prefersReducedMotion) return;
+      drawFrame(now);
       animationId = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (prefersReducedMotion || document.hidden || animationId) return;
+      lastTime = performance.now();
+      animationId = window.requestAnimationFrame(tick);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (prefersReducedMotion) {
+        drawFrame(performance.now());
+      } else {
+        startLoop();
+      }
+    };
+
+    const onResize = () => {
+      resize();
+      if (prefersReducedMotion) {
+        drawFrame(performance.now());
+      }
     };
 
     const spawnRipple = (x: number, y: number) => {
@@ -382,23 +410,31 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
       pointer.active = false;
     };
 
-    window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerdown", onPointerDown, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("pointerleave", onPointerLeave);
-    document.addEventListener("mouseleave", onPointerLeave);
+    window.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
-    animationId = window.requestAnimationFrame(tick);
+    if (prefersReducedMotion) {
+      drawFrame(performance.now());
+    } else {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerdown", onPointerDown, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+      window.addEventListener("pointerleave", onPointerLeave);
+      document.addEventListener("mouseleave", onPointerLeave);
+      startLoop();
+    }
 
     return () => {
-      if (animationId) window.cancelAnimationFrame(animationId);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("pointerleave", onPointerLeave);
-      document.removeEventListener("mouseleave", onPointerLeave);
+      stopLoop();
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (!prefersReducedMotion) {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerdown", onPointerDown);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("pointerleave", onPointerLeave);
+        document.removeEventListener("mouseleave", onPointerLeave);
+      }
     };
   }, [isDark]);
 
