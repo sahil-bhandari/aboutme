@@ -108,15 +108,15 @@ describe("Background", () => {
     expect(cancelAnimationFrameSpy).toHaveBeenCalledTimes(2);
   });
 
-  it("renders a static frame without looping when prefers-reduced-motion is enabled", () => {
+  it("keeps a gentle animation loop running when prefers-reduced-motion is enabled", () => {
     mockReducedMotion(true);
 
     render(<Background isDark={false} />);
 
+    expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(1);
+    const frame = rafCallbacks[0];
+    frame(16);
     expect(mockCtx.clearRect).toHaveBeenCalledTimes(1);
-    expect(requestAnimationFrameSpy).not.toHaveBeenCalled();
-
-    window.dispatchEvent(new Event("resize"));
-    expect(mockCtx.clearRect).toHaveBeenCalledTimes(2);
+    expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(2);
   });
 });

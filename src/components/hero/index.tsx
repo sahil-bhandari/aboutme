@@ -23,9 +23,10 @@ const SWIPE_THRESHOLD_PX = 42;
 
 const getHumanGreeting = (): string => {
   const hour = new Date().getHours();
-  if (hour < 12) return "Good morning, I'm";
-  if (hour < 17) return "Good afternoon, I'm";
-  return "Good evening, I'm";
+  if (hour >= 5 && hour < 12) return "Good morning, I'm";
+  if (hour >= 12 && hour < 17) return "Good afternoon, I'm";
+  if (hour >= 17 && hour < 21) return "Good evening, I'm";
+  return "Hello, I'm";
 };
 
 const Hero: React.FC<HeroProps> = ({

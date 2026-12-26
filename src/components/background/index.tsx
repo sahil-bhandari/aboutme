@@ -24,8 +24,13 @@ interface Ripple {
   y: number;
   radius: number;
   maxRadius: number;
+  progress: number;
+  duration: number;
   alpha: number;
+  peakAlpha: number;
   colorIndex: number;
+  seed: number;
+  waves: number;
 }
 
 const DARK_PALETTE = [
@@ -60,7 +65,7 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
     const prefersReducedMotion =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const motionScale = prefersReducedMotion ? 0 : 1;
+    const motionScale = prefersReducedMotion ? 0.28 : 1;
 
     let animationId = 0;
     let width = window.innerWidth || 1280;
@@ -225,30 +230,118 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
         ctx.fill();
       }
 
-      // 3. Expanding click/tap ripples
+      // 3. Calm pond water ripples (fish-and-pond concentric surface waves)
+      const drawWaveRing = (
+        cx: number,
+        cy: number,
+        r: number,
+        seed: number,
+        phase: number,
+        wobble: number
+      ) => {
+        if (!ctx || r <= 1) return;
+        const steps = 40;
+        ctx.beginPath();
+        for (let s = 0; s <= steps; s++) {
+          const theta = (s / steps) * Math.PI * 2;
+          const delta =
+            Math.sin(theta * 3 + seed + phase * 4.5) * wobble +
+            Math.cos(theta * 5 - seed * 1.3 + phase * 3.1) * (wobble * 0.45);
+          const rr = r + delta;
+          const wx = cx + Math.cos(theta) * rr;
+          const wy = cy + Math.sin(theta) * rr;
+          if (s === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
+        ctx.closePath();
+      };
+
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
-        rp.radius += 5.2 * dt;
-        rp.alpha *= Math.pow(0.955, dt);
+        rp.progress += (dt * 16.667) / rp.duration;
 
-        if (rp.alpha < 0.015 || rp.radius >= rp.maxRadius) {
+        if (rp.progress >= 1) {
           ripples.splice(i, 1);
           continue;
         }
 
-        const rgb = palette[rp.colorIndex];
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${rp.alpha.toFixed(3)})`;
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        const p = rp.progress;
+        // Gentle pond ease-out (fast kiss at the surface, long calm coast)
+        const eased = 1 - Math.pow(1 - p, 2.4);
+        rp.radius = 4 + (rp.maxRadius - 4) * eased;
+        rp.alpha =
+          rp.peakAlpha *
+          Math.sin(Math.min(1, p * 4.5) * (Math.PI / 2)) *
+          Math.pow(1 - p, 1.45);
 
-        if (rp.radius > 24) {
-          ctx.beginPath();
-          ctx.arc(rp.x, rp.y, rp.radius * 0.68, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(rp.alpha * 0.5).toFixed(3)})`;
-          ctx.lineWidth = 1.2;
+        const rgb = palette[rp.colorIndex];
+        const accentRgb = palette[(rp.colorIndex + 1) % palette.length];
+        const wobbleAmp = 2.3 * (1 - p * 0.55);
+
+        // Staggered concentric water-wave train (outer crest + trailing echoes)
+        for (let w = 0; w < rp.waves; w++) {
+          const lag = w * 0.14;
+          const wp = p - lag;
+          if (wp <= 0) continue;
+
+          const wEased = 1 - Math.pow(1 - Math.min(1, wp / (1 - lag)), 2.3);
+          const wr = 4 + (rp.maxRadius * (1 - w * 0.08) - 4) * wEased;
+          const wDecay = Math.pow(1 - Math.min(1, wp / (1 - lag)), 1.5);
+          const wAlpha = rp.peakAlpha * (1 - w * 0.24) * wDecay;
+          if (wAlpha < 0.012 || wr < 2) continue;
+
+          const tint = w % 2 === 0 ? rgb : accentRgb;
+
+          // Subtle inner trough shadow for 3D meniscus curvature
+          if (wr > 8) {
+            drawWaveRing(
+              rp.x,
+              rp.y,
+              wr - 3.6,
+              rp.seed + w * 0.8,
+              p,
+              wobbleAmp * 0.85
+            );
+            ctx.strokeStyle = isDark
+              ? `rgba(8, 12, 24, ${(wAlpha * 0.42).toFixed(3)})`
+              : `rgba(86, 102, 148, ${(wAlpha * 0.22).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.9, 2.2 * (1 - p * 0.55));
+            ctx.stroke();
+          }
+
+          // Luminous water-surface crest
+          drawWaveRing(rp.x, rp.y, wr, rp.seed + w * 0.8, p, wobbleAmp);
+          ctx.strokeStyle = `rgba(${tint[0]}, ${tint[1]}, ${tint[2]}, ${wAlpha.toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.6, (1.9 - w * 0.28) * (1 - p * 0.5));
           ctx.stroke();
+
+          // Delicate specular highlight along the leading ring
+          if (w === 0 && wr > 10) {
+            drawWaveRing(rp.x, rp.y, wr + 1.8, rp.seed, p, wobbleAmp * 0.7);
+            ctx.strokeStyle = isDark
+              ? `rgba(255, 255, 255, ${(wAlpha * 0.28).toFixed(3)})`
+              : `rgba(255, 255, 255, ${(wAlpha * 0.65).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.4, 0.9 * (1 - p * 0.6));
+            ctx.stroke();
+          }
+        }
+
+        // Tiny surface-kiss droplets when a fish/tap breaks the pond
+        if (p < 0.38) {
+          const dp = p / 0.38;
+          const dAlpha = rp.peakAlpha * 0.65 * (1 - dp);
+          const count = 5;
+          for (let d = 0; d < count; d++) {
+            const angle = (d / count) * Math.PI * 2 + rp.seed;
+            const dist = 6 + dp * 28 * (0.8 + (d % 2) * 0.25);
+            const dx = rp.x + Math.cos(angle) * dist;
+            const dy = rp.y + Math.sin(angle) * dist;
+            const dr = 1.1 + (1 - dp) * 1.4;
+            ctx.beginPath();
+            ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${dAlpha.toFixed(3)})`;
+            ctx.fill();
+          }
         }
       }
 
@@ -288,15 +381,21 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
           }
         }
 
-        // Ripple wave push
+        // Gentle pond-wave bob & swirl as ripples pass floating petals/capsules
         for (let r = 0; r < ripples.length; r++) {
           const rp = ripples[r];
           const rdx = p.x - rp.x;
           const rdy = p.y - rp.y;
           const rdist = Math.hypot(rdx, rdy);
-          if (Math.abs(rdist - rp.radius) < 32 && rdist > 1) {
-            p.vx += (rdx / rdist) * 0.65 * dt;
-            p.vy += (rdy / rdist) * 0.65 * dt;
+          const band = Math.abs(rdist - rp.radius);
+          if (band < 44 && rdist > 1) {
+            const crest = 1 - band / 44;
+            const nx = rdx / rdist;
+            const ny = rdy / rdist;
+            const impulse = crest * (0.38 + rp.alpha * 0.85) * dt;
+            // Radial push + subtle tangential swirl like surface water drift
+            p.vx += (nx - ny * 0.22) * impulse;
+            p.vy += (ny + nx * 0.22) * impulse;
           }
         }
 
@@ -346,13 +445,13 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
 
     const tick = (now: number) => {
       animationId = 0;
-      if (document.hidden || prefersReducedMotion) return;
+      if (document.hidden) return;
       drawFrame(now);
       animationId = window.requestAnimationFrame(tick);
     };
 
     const startLoop = () => {
-      if (prefersReducedMotion || document.hidden || animationId) return;
+      if (document.hidden || animationId) return;
       lastTime = performance.now();
       animationId = window.requestAnimationFrame(tick);
     };
@@ -360,8 +459,6 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
     const onVisibilityChange = () => {
       if (document.hidden) {
         stopLoop();
-      } else if (prefersReducedMotion) {
-        drawFrame(performance.now());
       } else {
         startLoop();
       }
@@ -369,19 +466,25 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
 
     const onResize = () => {
       resize();
-      if (prefersReducedMotion) {
-        drawFrame(performance.now());
-      }
     };
 
     const spawnRipple = (x: number, y: number) => {
+      if (ripples.length >= 6) {
+        ripples.shift();
+      }
+      const peakAlpha = isDark ? 0.44 : 0.48;
       ripples.push({
         x,
         y,
-        radius: 8,
-        maxRadius: Math.min(280, Math.max(170, width * 0.24)),
-        alpha: isDark ? 0.48 : 0.52,
-        colorIndex: Math.floor(Math.random() * 4)
+        radius: 4,
+        maxRadius: Math.min(310, Math.max(190, width * 0.25)),
+        progress: 0,
+        duration: 1850,
+        alpha: peakAlpha,
+        peakAlpha,
+        colorIndex: Math.floor(Math.random() * palette.length),
+        seed: Math.random() * Math.PI * 2,
+        waves: 4
       });
     };
 
@@ -412,29 +515,22 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
 
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibilityChange);
-
-    if (prefersReducedMotion) {
-      drawFrame(performance.now());
-    } else {
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-      window.addEventListener("pointerdown", onPointerDown, { passive: true });
-      window.addEventListener("touchmove", onTouchMove, { passive: true });
-      window.addEventListener("pointerleave", onPointerLeave);
-      document.addEventListener("mouseleave", onPointerLeave);
-      startLoop();
-    }
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("pointerleave", onPointerLeave);
+    document.addEventListener("mouseleave", onPointerLeave);
+    startLoop();
 
     return () => {
       stopLoop();
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      if (!prefersReducedMotion) {
-        window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerdown", onPointerDown);
-        window.removeEventListener("touchmove", onTouchMove);
-        window.removeEventListener("pointerleave", onPointerLeave);
-        document.removeEventListener("mouseleave", onPointerLeave);
-      }
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("pointerleave", onPointerLeave);
+      document.removeEventListener("mouseleave", onPointerLeave);
     };
   }, [isDark]);
 
