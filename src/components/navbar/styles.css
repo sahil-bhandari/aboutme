@@ -193,3 +193,17 @@
     font-size: 0.78rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-bar,
+  .nav-theme-btn,
+  .nav-theme-icon,
+  .nav-resume-btn {
+    transition: none;
+  }
+
+  .nav-theme-btn:hover .nav-theme-icon,
+  .nav-resume-btn:hover {
+    transform: none;
+  }
+}
