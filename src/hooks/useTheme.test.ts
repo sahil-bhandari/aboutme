@@ -9,8 +9,7 @@ function mockColorScheme(prefersLight: boolean) {
     writable: true,
     configurable: true,
     value: vi.fn().mockImplementation((query: string) => ({
-      matches:
-        query === "(prefers-color-scheme: light)" ? prefersLight : false,
+      matches: query === "(prefers-color-scheme: light)" ? prefersLight : false,
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -43,7 +42,9 @@ describe("useTheme", () => {
     expect(result.current.isDark).toBe(true);
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(
-      document.querySelector('meta[name="theme-color"]')?.getAttribute("content")
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.getAttribute("content")
     ).toBe("#11131c");
   });
 
@@ -54,7 +55,9 @@ describe("useTheme", () => {
     expect(result.current.isDark).toBe(false);
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(
-      document.querySelector('meta[name="theme-color"]')?.getAttribute("content")
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.getAttribute("content")
     ).toBe("#f6f4fa");
   });
 

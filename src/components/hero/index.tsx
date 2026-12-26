@@ -48,6 +48,8 @@ const Hero: React.FC<HeroProps> = ({
     tracking: false,
     lockedAxis: null
   });
+  const overviewTabRef = useRef<HTMLButtonElement | null>(null);
+  const detailsTabRef = useRef<HTMLButtonElement | null>(null);
 
   const primaryLinks = PROFILE.socials.filter((s) => s.tier === "primary");
   const secondaryLinks = PROFILE.socials.filter((s) => s.tier === "secondary");
@@ -81,7 +83,10 @@ const Hero: React.FC<HeroProps> = ({
       // Subtle resistance at edges
       const atLeftEdge = mobileTab === "overview" && dx > 0;
       const atRightEdge = mobileTab === "details" && dx < 0;
-      const clamped = atLeftEdge || atRightEdge ? dx * 0.22 : Math.max(-90, Math.min(90, dx * 0.45));
+      const clamped =
+        atLeftEdge || atRightEdge
+          ? dx * 0.22
+          : Math.max(-90, Math.min(90, dx * 0.45));
       setDragOffset(clamped);
     },
     [mobileTab]
@@ -100,7 +105,10 @@ const Hero: React.FC<HeroProps> = ({
 
       setDragOffset(0);
 
-      if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      if (
+        Math.abs(dx) >= SWIPE_THRESHOLD_PX &&
+        Math.abs(dx) > Math.abs(dy) * 1.15
+      ) {
         if (dx < 0 && mobileTab === "overview") {
           setMobileTab("details");
         } else if (dx > 0 && mobileTab === "details") {
@@ -116,15 +124,30 @@ const Hero: React.FC<HeroProps> = ({
     setDragOffset(0);
   }, []);
 
-  const handleTabKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      setMobileTab("details");
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      setMobileTab("overview");
-    }
-  }, []);
+  const handleTabKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      const activateTab = (tab: MobileTab) => {
+        setMobileTab(tab);
+        if (tab === "overview") {
+          overviewTabRef.current?.focus();
+        } else {
+          detailsTabRef.current?.focus();
+        }
+      };
+
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        activateTab(mobileTab === "overview" ? "details" : "overview");
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        activateTab("overview");
+      } else if (e.key === "End") {
+        e.preventDefault();
+        activateTab("details");
+      }
+    },
+    [mobileTab]
+  );
 
   const swipeStyle =
     dragOffset !== 0
@@ -155,6 +178,7 @@ const Hero: React.FC<HeroProps> = ({
         />
         <button
           id="tab-overview"
+          ref={overviewTabRef}
           type="button"
           role="tab"
           aria-selected={mobileTab === "overview"}
@@ -167,6 +191,7 @@ const Hero: React.FC<HeroProps> = ({
         </button>
         <button
           id="tab-details"
+          ref={detailsTabRef}
           type="button"
           role="tab"
           aria-selected={mobileTab === "details"}
@@ -303,7 +328,9 @@ const Hero: React.FC<HeroProps> = ({
                   >
                     <span
                       className="profile-link-icon"
-                      style={{ "--link-tint": s.pastelTint } as React.CSSProperties}
+                      style={
+                        { "--link-tint": s.pastelTint } as React.CSSProperties
+                      }
                     >
                       <FontAwesomeIcon icon={s.icon} fixedWidth />
                     </span>
@@ -311,7 +338,10 @@ const Hero: React.FC<HeroProps> = ({
                       <span className="profile-link-name">{s.label}</span>
                       <span className="profile-link-handle">{s.handle}</span>
                     </span>
-                    <ExternalLinkIcon size={13} className="profile-link-arrow" />
+                    <ExternalLinkIcon
+                      size={13}
+                      className="profile-link-arrow"
+                    />
                   </a>
                 ))}
               </div>
@@ -341,8 +371,12 @@ const Hero: React.FC<HeroProps> = ({
 
       {/* Subtle mobile swipe indicator */}
       <div className="mobile-swipe-hint" aria-hidden="true">
-        <span className={`swipe-dot ${mobileTab === "overview" ? "is-active" : ""}`} />
-        <span className={`swipe-dot ${mobileTab === "details" ? "is-active" : ""}`} />
+        <span
+          className={`swipe-dot ${mobileTab === "overview" ? "is-active" : ""}`}
+        />
+        <span
+          className={`swipe-dot ${mobileTab === "details" ? "is-active" : ""}`}
+        />
         <span className="swipe-hint-text">Swipe to switch</span>
       </div>
     </section>

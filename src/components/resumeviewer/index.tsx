@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import { CloseIcon, DownloadIcon, ExternalLinkIcon, ShareIcon } from "../icons";
 import "./styles.css";
 

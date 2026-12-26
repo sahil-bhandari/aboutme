@@ -32,14 +32,14 @@ const DARK_PALETTE = [
   [196, 181, 253], // pastel lavender
   [147, 213, 255], // pastel sky
   [152, 232, 200], // pastel mint
-  [251, 198, 224]  // pastel rose-peach
+  [251, 198, 224] // pastel rose-peach
 ];
 
 const LIGHT_PALETTE = [
-  [114, 96, 224],  // luminous lavender-indigo
-  [48, 144, 218],  // clear sky blue
-  [40, 166, 122],  // fresh mint
-  [224, 114, 148]  // soft pastel rose
+  [114, 96, 224], // luminous lavender-indigo
+  [48, 144, 218], // clear sky blue
+  [40, 166, 122], // fresh mint
+  [224, 114, 148] // soft pastel rose
 ];
 
 const Background: React.FC<BackgroundProps> = ({ isDark }) => {
@@ -174,7 +174,8 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
 
     const drawFrame = (now: number) => {
       if (!ctx) return;
-      const dt = (Math.min(36, Math.max(4, now - lastTime)) / 16.667) * motionScale;
+      const dt =
+        (Math.min(36, Math.max(4, now - lastTime)) / 16.667) * motionScale;
       lastTime = now;
 
       ctx.clearRect(0, 0, width, height);

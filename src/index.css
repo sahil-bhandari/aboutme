@@ -35,9 +35,15 @@
 
   --shadow-card: 0 18px 42px -20px rgba(0, 0, 0, 0.6);
 
-  --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display:
+    "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Segoe UI", sans-serif;
+  --font-sans:
+    "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -108,7 +114,9 @@ body,
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  transition: background-color 0.3s ease, color 0.25s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.25s ease;
 }
 
 button,

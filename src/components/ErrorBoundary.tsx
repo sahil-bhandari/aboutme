@@ -27,8 +27,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
         <main className="error-boundary">
           <h1 className="error-boundary-title">{PROFILE.name}</h1>
           <p className="error-boundary-text">
-            Something went wrong while rendering the page. You can still view the
-            resume PDF directly below.
+            Something went wrong while rendering the page. You can still view
+            the resume PDF directly below.
           </p>
           <a
             href={PROFILE.resumeUrl}

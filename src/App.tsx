@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import "./App.css";
 import Background from "./components/background";
 import Hero from "./components/hero";
@@ -34,7 +40,10 @@ function App() {
   const notify = useCallback((message: string) => {
     setToastMessage(message);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2600);
+    toastTimerRef.current = window.setTimeout(
+      () => setToastMessage(null),
+      2600
+    );
   }, []);
 
   useEffect(() => {
@@ -54,7 +63,10 @@ function App() {
     if (copied) {
       setLinkCopied(true);
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => setLinkCopied(false), 2000);
+      copyTimerRef.current = window.setTimeout(
+        () => setLinkCopied(false),
+        2000
+      );
     }
     notify(copied ? "Portfolio link copied" : "Unable to copy link");
   }, [notify]);

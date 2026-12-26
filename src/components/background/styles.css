@@ -8,7 +8,11 @@
 }
 
 .ambient-backdrop.is-dark {
-  background: radial-gradient(ellipse 110% 80% at 50% 0%, #171a2b 0%, #10121b 70%);
+  background: radial-gradient(
+    ellipse 110% 80% at 50% 0%,
+    #171a2b 0%,
+    #10121b 70%
+  );
 }
 
 .ambient-backdrop.is-light {
@@ -61,23 +65,47 @@
 }
 
 .is-dark .ambient-mesh-one {
-  background: radial-gradient(circle, rgba(196, 181, 253, 0.2) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(196, 181, 253, 0.2) 0%,
+    transparent 70%
+  );
 }
 .is-dark .ambient-mesh-two {
-  background: radial-gradient(circle, rgba(147, 213, 255, 0.16) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(147, 213, 255, 0.16) 0%,
+    transparent 70%
+  );
 }
 .is-dark .ambient-mesh-three {
-  background: radial-gradient(circle, rgba(152, 232, 200, 0.14) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(152, 232, 200, 0.14) 0%,
+    transparent 70%
+  );
 }
 
 .is-light .ambient-mesh-one {
-  background: radial-gradient(circle, rgba(196, 181, 253, 0.5) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(196, 181, 253, 0.5) 0%,
+    transparent 70%
+  );
 }
 .is-light .ambient-mesh-two {
-  background: radial-gradient(circle, rgba(147, 213, 255, 0.5) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(147, 213, 255, 0.5) 0%,
+    transparent 70%
+  );
 }
 .is-light .ambient-mesh-three {
-  background: radial-gradient(circle, rgba(253, 207, 184, 0.46) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(253, 207, 184, 0.46) 0%,
+    transparent 70%
+  );
 }
 
 .ambient-canvas {

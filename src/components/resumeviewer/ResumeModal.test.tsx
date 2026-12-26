@@ -2,8 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ResumeModal, { copyTextSafely, getResumeUrls } from "./index";
 
-const DRIVE_URL =
-  "https://drive.google.com/file/d/1ABC123xyz/view?usp=sharing";
+const DRIVE_URL = "https://drive.google.com/file/d/1ABC123xyz/view?usp=sharing";
 const NON_DRIVE_URL = "https://example.com/resume/view";
 
 function mockMatchMedia(prefersReducedMotion: boolean) {
@@ -30,8 +29,7 @@ describe("getResumeUrls", () => {
   test("converts Google Drive view URL into preview and download URLs", () => {
     expect(getResumeUrls(DRIVE_URL)).toEqual({
       embedUrl: "https://drive.google.com/file/d/1ABC123xyz/preview",
-      downloadUrl:
-        "https://drive.google.com/uc?export=download&id=1ABC123xyz"
+      downloadUrl: "https://drive.google.com/uc?export=download&id=1ABC123xyz"
     });
   });
 

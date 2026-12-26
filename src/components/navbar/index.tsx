@@ -17,7 +17,11 @@ const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="nav-wrapper">
       <nav className="nav-bar" aria-label="Primary navigation">
-        <a href="#home" className="nav-brand" aria-label={`${PROFILE.name} home`}>
+        <a
+          href="#home"
+          className="nav-brand"
+          aria-label={`${PROFILE.name} home`}
+        >
           <span className="nav-monogram" aria-hidden="true">
             {PROFILE.initials}
           </span>

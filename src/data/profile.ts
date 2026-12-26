@@ -42,21 +42,24 @@ export const PROFILE = {
     {
       id: "web",
       title: "Web Platforms",
-      detail: "React, Redux, and TypeScript apps for customer and civic portals.",
+      detail:
+        "React, Redux, and TypeScript apps for customer and civic portals.",
       tags: ["React", "TypeScript", "Redux"],
       tone: "lavender"
     },
     {
       id: "mobile",
       title: "Mobile Apps",
-      detail: "Native Android and cross-platform apps shipped via Play Store CI/CD.",
+      detail:
+        "Native Android and cross-platform apps shipped via Play Store CI/CD.",
       tags: ["Kotlin", "Android SDK", "Flutter"],
       tone: "sky"
     },
     {
       id: "cloud",
       title: "Cloud & Backend",
-      detail: "REST APIs, AWS S3 uploads, Dockerized services, and relational SQL.",
+      detail:
+        "REST APIs, AWS S3 uploads, Dockerized services, and relational SQL.",
       tags: ["AWS S3", "Azure", "Docker"],
       tone: "mint"
     },

@@ -11,7 +11,9 @@ const Toast: React.FC<ToastProps> = ({ message }) => {
   return (
     <div className="toast-portal" role="status" aria-live="polite">
       <div className="toast-pill">
-        <span className="toast-icon"><CheckIcon size={13} /></span>
+        <span className="toast-icon">
+          <CheckIcon size={13} />
+        </span>
         <span>{message}</span>
       </div>
     </div>

@@ -63,13 +63,40 @@ describe("Sahil Bhandari Resume Portfolio", () => {
     const stage = document.getElementById("home") as HTMLElement;
     fireEvent.touchStart(stage, { touches: [{ clientX: 260, clientY: 300 }] });
     fireEvent.touchMove(stage, { touches: [{ clientX: 140, clientY: 302 }] });
-    fireEvent.touchEnd(stage, { changedTouches: [{ clientX: 140, clientY: 302 }] });
+    fireEvent.touchEnd(stage, {
+      changedTouches: [{ clientX: 140, clientY: 302 }]
+    });
     expect(detailsTab).toHaveAttribute("aria-selected", "true");
 
     fireEvent.touchStart(stage, { touches: [{ clientX: 120, clientY: 300 }] });
     fireEvent.touchMove(stage, { touches: [{ clientX: 240, clientY: 302 }] });
-    fireEvent.touchEnd(stage, { changedTouches: [{ clientX: 240, clientY: 302 }] });
+    fireEvent.touchEnd(stage, {
+      changedTouches: [{ clientX: 240, clientY: 302 }]
+    });
     expect(overviewTab).toHaveAttribute("aria-selected", "true");
+
+    // Arrow keys wrap across tabs and move focus to the active tab
+    overviewTab.focus();
+    fireEvent.keyDown(overviewTab, { key: "ArrowRight" });
+    expect(detailsTab).toHaveAttribute("aria-selected", "true");
+    expect(detailsTab).toHaveFocus();
+
+    fireEvent.keyDown(detailsTab, { key: "ArrowRight" });
+    expect(overviewTab).toHaveAttribute("aria-selected", "true");
+    expect(overviewTab).toHaveFocus();
+
+    fireEvent.keyDown(overviewTab, { key: "ArrowLeft" });
+    expect(detailsTab).toHaveAttribute("aria-selected", "true");
+    expect(detailsTab).toHaveFocus();
+
+    // Home / End jump directly to first / last tab
+    fireEvent.keyDown(detailsTab, { key: "Home" });
+    expect(overviewTab).toHaveAttribute("aria-selected", "true");
+    expect(overviewTab).toHaveFocus();
+
+    fireEvent.keyDown(overviewTab, { key: "End" });
+    expect(detailsTab).toHaveAttribute("aria-selected", "true");
+    expect(detailsTab).toHaveFocus();
   });
 
   test("renders social links for primary profiles", () => {
@@ -124,7 +151,9 @@ describe("Sahil Bhandari Resume Portfolio", () => {
     });
 
     render(<App />);
-    const copyBtn = screen.getByRole("button", { name: /Copy portfolio link/i });
+    const copyBtn = screen.getByRole("button", {
+      name: /Copy portfolio link/i
+    });
     fireEvent.click(copyBtn);
 
     expect(writeText).toHaveBeenCalled();
