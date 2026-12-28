@@ -157,3 +157,11 @@ pre,
 .skip-link:focus {
   top: 1rem;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  #root {
+    transition: none;
+  }
+}

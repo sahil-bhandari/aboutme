@@ -152,6 +152,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ambient-backdrop {
+    transition: none;
+  }
   .ambient-mesh-one {
     animation-duration: 38s;
   }
