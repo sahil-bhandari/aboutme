@@ -21,8 +21,8 @@ type MobileTab = "overview" | "details";
 
 const SWIPE_THRESHOLD_PX = 42;
 
-const getHumanGreeting = (): string => {
-  const hour = new Date().getHours();
+export const getHumanGreeting = (date: Date = new Date()): string => {
+  const hour = date.getHours();
   if (hour >= 5 && hour < 12) return "Good morning, I'm";
   if (hour >= 12 && hour < 17) return "Good afternoon, I'm";
   if (hour >= 17 && hour < 21) return "Good evening, I'm";
