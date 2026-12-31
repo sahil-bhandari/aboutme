@@ -47,8 +47,36 @@ const LIGHT_PALETTE = [
   [224, 114, 148] // soft pastel rose
 ];
 
+const drawWaveRing = (
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  seed: number,
+  phase: number,
+  wobble: number
+) => {
+  if (r <= 1) return;
+  const steps = 40;
+  ctx.beginPath();
+  for (let s = 0; s <= steps; s++) {
+    const theta = (s / steps) * Math.PI * 2;
+    const delta =
+      Math.sin(theta * 3 + seed + phase * 4.5) * wobble +
+      Math.cos(theta * 5 - seed * 1.3 + phase * 3.1) * (wobble * 0.45);
+    const rr = r + delta;
+    const wx = cx + Math.cos(theta) * rr;
+    const wy = cy + Math.sin(theta) * rr;
+    if (s === 0) ctx.moveTo(wx, wy);
+    else ctx.lineTo(wx, wy);
+  }
+  ctx.closePath();
+};
+
 const Background: React.FC<BackgroundProps> = ({ isDark }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const isDarkRef = useRef(isDark);
+  isDarkRef.current = isDark;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -100,7 +128,9 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
       phase: Math.random() * Math.PI * 2,
       speedMul: 0.75 + (index % 5) * 0.15,
       colorIndex: index % 4,
-      alpha: isDark ? 0.45 + (index % 4) * 0.12 : 0.48 + (index % 4) * 0.12
+      alpha: isDarkRef.current
+        ? 0.45 + (index % 4) * 0.12
+        : 0.48 + (index % 4) * 0.12
     });
 
     const populate = () => {
@@ -126,10 +156,10 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
 
     resize();
 
-    const palette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
-
     const drawFluidRibbons = (t: number) => {
       if (!ctx) return;
+      const dark = isDarkRef.current;
+      const palette = dark ? DARK_PALETTE : LIGHT_PALETTE;
 
       for (let r = 0; r < 3; r++) {
         const rgb = palette[r];
@@ -167,7 +197,7 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
           ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
         }
 
-        ctx.strokeStyle = isDark
+        ctx.strokeStyle = dark
           ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.14)`
           : `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.18)`;
         ctx.lineWidth = Math.min(82, Math.max(38, height * 0.075));
@@ -179,8 +209,11 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
 
     const drawFrame = (now: number) => {
       if (!ctx) return;
-      const dt =
-        (Math.min(36, Math.max(4, now - lastTime)) / 16.667) * motionScale;
+      const dark = isDarkRef.current;
+      const palette = dark ? DARK_PALETTE : LIGHT_PALETTE;
+      const rawDeltaMs = Math.min(36, Math.max(4, now - lastTime));
+      const dt = (rawDeltaMs / 16.667) * motionScale;
+      const scaledNow = now * motionScale;
       lastTime = now;
 
       ctx.clearRect(0, 0, width, height);
@@ -196,7 +229,7 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
         ((pointer.active ? 1 : 0) - pointer.strength) * Math.min(1, 0.1 * dt);
 
       // 1. Smooth pastel silk ribbons
-      drawFluidRibbons(now * motionScale);
+      drawFluidRibbons(scaledNow);
 
       // 2. Interactive pointer halo
       const interactRadius = Math.min(240, Math.max(150, width * 0.19));
@@ -209,16 +242,16 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
           pointer.y,
           interactRadius
         );
-        const coreAlpha = (isDark ? 0.18 : 0.2) * pointer.strength;
+        const coreAlpha = (dark ? 0.18 : 0.2) * pointer.strength;
         halo.addColorStop(
           0,
-          isDark
+          dark
             ? `rgba(196, 181, 253, ${coreAlpha.toFixed(3)})`
             : `rgba(114, 96, 224, ${coreAlpha.toFixed(3)})`
         );
         halo.addColorStop(
           0.55,
-          isDark
+          dark
             ? `rgba(147, 213, 255, ${(coreAlpha * 0.45).toFixed(3)})`
             : `rgba(48, 144, 218, ${(coreAlpha * 0.45).toFixed(3)})`
         );
@@ -231,34 +264,9 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
       }
 
       // 3. Calm pond water ripples (fish-and-pond concentric surface waves)
-      const drawWaveRing = (
-        cx: number,
-        cy: number,
-        r: number,
-        seed: number,
-        phase: number,
-        wobble: number
-      ) => {
-        if (!ctx || r <= 1) return;
-        const steps = 40;
-        ctx.beginPath();
-        for (let s = 0; s <= steps; s++) {
-          const theta = (s / steps) * Math.PI * 2;
-          const delta =
-            Math.sin(theta * 3 + seed + phase * 4.5) * wobble +
-            Math.cos(theta * 5 - seed * 1.3 + phase * 3.1) * (wobble * 0.45);
-          const rr = r + delta;
-          const wx = cx + Math.cos(theta) * rr;
-          const wy = cy + Math.sin(theta) * rr;
-          if (s === 0) ctx.moveTo(wx, wy);
-          else ctx.lineTo(wx, wy);
-        }
-        ctx.closePath();
-      };
-
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
-        rp.progress += (dt * 16.667) / rp.duration;
+        rp.progress += rawDeltaMs / rp.duration;
 
         if (rp.progress >= 1) {
           ripples.splice(i, 1);
@@ -295,6 +303,7 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
           // Subtle inner trough shadow for 3D meniscus curvature
           if (wr > 8) {
             drawWaveRing(
+              ctx,
               rp.x,
               rp.y,
               wr - 3.6,
@@ -302,7 +311,7 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
               p,
               wobbleAmp * 0.85
             );
-            ctx.strokeStyle = isDark
+            ctx.strokeStyle = dark
               ? `rgba(8, 12, 24, ${(wAlpha * 0.42).toFixed(3)})`
               : `rgba(86, 102, 148, ${(wAlpha * 0.22).toFixed(3)})`;
             ctx.lineWidth = Math.max(0.9, 2.2 * (1 - p * 0.55));
@@ -310,15 +319,23 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
           }
 
           // Luminous water-surface crest
-          drawWaveRing(rp.x, rp.y, wr, rp.seed + w * 0.8, p, wobbleAmp);
+          drawWaveRing(ctx, rp.x, rp.y, wr, rp.seed + w * 0.8, p, wobbleAmp);
           ctx.strokeStyle = `rgba(${tint[0]}, ${tint[1]}, ${tint[2]}, ${wAlpha.toFixed(3)})`;
           ctx.lineWidth = Math.max(0.6, (1.9 - w * 0.28) * (1 - p * 0.5));
           ctx.stroke();
 
           // Delicate specular highlight along the leading ring
           if (w === 0 && wr > 10) {
-            drawWaveRing(rp.x, rp.y, wr + 1.8, rp.seed, p, wobbleAmp * 0.7);
-            ctx.strokeStyle = isDark
+            drawWaveRing(
+              ctx,
+              rp.x,
+              rp.y,
+              wr + 1.8,
+              rp.seed,
+              p,
+              wobbleAmp * 0.7
+            );
+            ctx.strokeStyle = dark
               ? `rgba(255, 255, 255, ${(wAlpha * 0.28).toFixed(3)})`
               : `rgba(255, 255, 255, ${(wAlpha * 0.65).toFixed(3)})`;
             ctx.lineWidth = Math.max(0.4, 0.9 * (1 - p * 0.6));
@@ -352,8 +369,8 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
 
         // Flowing spatial field + upward zero-gravity buoyancy
         const flowAngle =
-          Math.sin(p.x * 0.0042 + now * 0.00065) * 1.55 +
-          Math.cos(p.y * 0.0042 + now * 0.00055 + p.phase) * 1.25;
+          Math.sin(p.x * 0.0042 + scaledNow * 0.00065) * 1.55 +
+          Math.cos(p.y * 0.0042 + scaledNow * 0.00055 + p.phase) * 1.25;
 
         p.vx += Math.cos(flowAngle) * 0.036 * p.speedMul * dt;
         p.vy += (Math.sin(flowAngle) * 0.028 - 0.018) * p.speedMul * dt;
@@ -472,7 +489,9 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
       if (ripples.length >= 6) {
         ripples.shift();
       }
-      const peakAlpha = isDark ? 0.44 : 0.48;
+      const dark = isDarkRef.current;
+      const palette = dark ? DARK_PALETTE : LIGHT_PALETTE;
+      const peakAlpha = dark ? 0.44 : 0.48;
       ripples.push({
         x,
         y,
@@ -532,7 +551,7 @@ const Background: React.FC<BackgroundProps> = ({ isDark }) => {
       window.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("mouseleave", onPointerLeave);
     };
-  }, [isDark]);
+  }, []);
 
   return (
     <div

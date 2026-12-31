@@ -8,6 +8,7 @@ function createMockContext() {
     setTransform: vi.fn(),
     clearRect: vi.fn(),
     beginPath: vi.fn(),
+    closePath: vi.fn(),
     moveTo: vi.fn(),
     lineTo: vi.fn(),
     quadraticCurveTo: vi.fn(),
@@ -108,15 +109,39 @@ describe("Background", () => {
     expect(cancelAnimationFrameSpy).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps a gentle animation loop running when prefers-reduced-motion is enabled", () => {
+  it("keeps a gentle loop running and preserves ripple lifetime under prefers-reduced-motion", () => {
     mockReducedMotion(true);
 
-    render(<Background isDark={false} />);
+    const { rerender } = render(<Background isDark={false} />);
 
     expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(1);
-    const frame = rafCallbacks[0];
-    frame(16);
+
+    // Trigger a ripple and measure stroke calls before/after ripple duration
+    window.dispatchEvent(
+      new MouseEvent("pointerdown", { clientX: 200, clientY: 200 })
+    );
+    let t = 0;
+    const step = (ms: number) => {
+      t += ms;
+      const cb = rafCallbacks[rafCallbacks.length - 1];
+      cb(t);
+    };
+
+    step(16);
+    expect(mockCtx.closePath).toHaveBeenCalled();
     expect(mockCtx.clearRect).toHaveBeenCalledTimes(1);
     expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(2);
+
+    // Switching theme should not reset the loop/canvas state
+    rerender(<Background isDark />);
+    expect(cancelAnimationFrameSpy).not.toHaveBeenCalled();
+
+    // Advance past the 1850ms ripple duration (at 36ms clamp steps -> 55 * 36 = 1980ms)
+    for (let i = 0; i < 55; i++) {
+      step(36);
+    }
+    vi.mocked(mockCtx.closePath).mockClear();
+    step(16);
+    expect(mockCtx.closePath).not.toHaveBeenCalled();
   });
 });
